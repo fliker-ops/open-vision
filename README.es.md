@@ -19,7 +19,8 @@ preguntes.**
 <div align="center">
 <a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" alt="Demo de Open Vision" width="720"></a>
 <br><sub>▶ <a href="docs/assets/demo.mp4"><b>Ver el video completo (3 minutos)</b></a>: bloqueo por voz, elegir monitor,
-crear y jugar un snake, leer la pantalla, 178 herramientas, sugerencias, seguridad y Claude.</sub>
+crear y jugar un snake, leer la pantalla, 178 herramientas, sugerencias, seguridad y Claude.<br>
+Las herramientas, el snake y la verificación de voz se ejecutaron de verdad; las respuestas del modelo están guionizadas y la terminal es una reproducción.</sub>
 </div>
 
 ---

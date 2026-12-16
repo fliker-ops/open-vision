@@ -23,7 +23,8 @@ asks before it touches your system, and tells you things before you ask.**
 <div align="center">
 <a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" alt="Open Vision demo: the eye, a snake game it wrote and ran, reading the screen, and tools" width="720"></a>
 <br><sub>▶ <a href="docs/assets/demo.mp4"><b>Watch the full 3-minute demo</b></a> (Spanish): voice lock, first-run monitor setup,
-building and running a snake game, reading the screen, 178 tools, proactive tips, safety and Claude.</sub>
+building and running a snake game, reading the screen, 178 tools, proactive tips, safety and Claude.<br>
+The tools, the snake game and the voice check run for real; the model's replies are scripted and the terminal is a rendered replay.</sub>
 </div>
 
 ---
