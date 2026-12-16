@@ -45,8 +45,8 @@ The tools, the snake game and the voice check run for real; the model's replies 
 | 🔒 **Safe by design** | Risk-tiered permissions, a recoverable trash, workspace sandbox, secret redaction and an append-only audit log. |
 | 🧠 **Any model** | Claude (Opus 5.5 by default), local models through Ollama, or any OpenAI-compatible server, with automatic fallback and a `local_only` privacy mode. |
 | 🤝 **Works inside Claude** | `vision mcp` turns Vision into an MCP server and ships a Claude skill, so Claude Desktop and Claude Code can see your screen and use all of Vision's tools, with the eye lighting up on your monitor while Claude works. |
-| ⌨️ **Type instead of talk** | `vision app` opens a terminal-style chat window. Ask for a snake game, then just type *ábrelo* / *run it* to play it. |
-| ✨ **A face** | A calm, animated iris on the monitor you choose: it listens, thinks, works and speaks with you, and its color tells you which. |
+| ⌨️ **Type instead of talk** | `vision app` opens a full-screen HUD: a terminal-style transcript, the light core in the middle and live system stats. Ask for a snake game, then just type *ábrelo* / *run it* to play it. |
+| ✨ **A face** | *The core*: a sphere of light with orbiting rings on the monitor you choose. It listens, thinks, works and speaks with you, and its color tells you which. |
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/fliker-ops/open-vision/main/docs/assets/vision-states.png" alt="Vision's expressions" width="900">
@@ -66,7 +66,7 @@ vision voice enroll --owner          # read 6 phrases so Vision learns your voic
 vision listen                        # hands-free: "Vision, make me a snake game in Python"
 ```
 
-Prefer typing? `vision app` opens a terminal-style window ([see it](#type-instead-of-talk)); `vision chat` does the same inside your terminal. One-off? `vision ask "what's the weather in San Salvador?"`.
+Prefer typing? `vision app` opens the HUD window ([see it](#type-instead-of-talk)); `vision chat` does the same inside your terminal. One-off? `vision ask "what's the weather in San Salvador?"`.
 
 **Try it without installing anything** (needs [uv](https://docs.astral.sh/uv/)):
 
@@ -115,13 +115,14 @@ tú › créame un juego de snake en Python
 
 ## Type instead of talk
 
-Not everyone wants to talk to their computer. `vision app` opens a window that works like a
-terminal: type a request, watch the tools Vision uses, and approve installs or runs with a click
+Not everyone wants to talk to their computer. `vision app` opens a HUD with the light core in
+the middle, a terminal-style transcript on the left and live system stats (CPU, RAM, disk,
+battery, model, uptime) on the right. Type a request, watch the tools Vision uses, and approve installs or runs with a click
 (or the `s` / `n` keys). Say *créame un juego de snake en Python*, then *ábrelo*, and the game
 starts: Vision remembers the last program it built, even after a restart.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/fliker-ops/open-vision/main/docs/assets/app.png" alt="Open Vision's terminal-style chat window: building a snake game and asking permission to run it" width="760">
+<img src="https://raw.githubusercontent.com/fliker-ops/open-vision/main/docs/assets/app.png" alt="Open Vision's HUD window: building a snake game and asking permission to run it" width="760">
 </div>
 
 ## Architecture
@@ -180,7 +181,7 @@ More in [docs/architecture.md](https://github.com/fliker-ops/open-vision/blob/ma
 | Command | What it does |
 |---|---|
 | `vision init` | Create the config, choose the eye's monitor, run a health check |
-| `vision app` | Terminal-style chat window with the eye on top; permission prompts are buttons |
+| `vision app` | HUD window: core, terminal-style transcript and system stats; permission prompts are buttons |
 | `vision chat` | Text chat with the eye on screen (`/screen`, `/suggest`, `/memory`, `/audit`) |
 | `vision listen` | Hands-free voice mode with wake word and speaker lock |
 | `vision ask "…"` | One request from the shell or a script |

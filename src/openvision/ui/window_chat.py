@@ -1,13 +1,14 @@
 """A chat window that looks like a terminal, for people who prefer typing to talking.
 
 ``vision app`` starts a small server on 127.0.0.1 (protected by a random token) and opens
-``terminal.html`` in a desktop window (pywebview) or, without it, in the browser. Permission
+``hud.html`` in a desktop window (pywebview) or, without it, in the browser. Permission
 prompts appear inside the window as Allow / Deny buttons; dangerous ones still need "si"
 typed in full.
 """
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import secrets
@@ -23,7 +24,7 @@ from openvision.safety.permissions import Risk
 
 log = logging.getLogger(__name__)
 
-PAGE = Path(__file__).with_name("terminal.html")
+PAGE = Path(__file__).with_name("hud.html")
 FACE = Path(__file__).parent.parent / "face" / "face.html"
 ANSWER_TIMEOUT = 300.0
 FACE_STATES = {"thinking": "thinking", "tool_start": "working", "reply": "speaking",
@@ -95,8 +96,38 @@ class WebConfirmer:
         return True
 
 
+def system_snapshot() -> dict[str, Any]:
+    """CPU, memory, disk and battery for the HUD; psutil when installed, rough values without."""
+    import os
+    import shutil
+
+    snap: dict[str, Any] = {"cpu": None, "ram": None, "ram_used_gb": None, "ram_total_gb": None,
+                            "disk": None, "battery": None, "plugged": None}
+    with contextlib.suppress(OSError):
+        snap["disk"] = round(100 * (1 - shutil.disk_usage(Path.home()).free
+                                    / shutil.disk_usage(Path.home()).total))
+    try:
+        import psutil
+    except ImportError:
+        if hasattr(os, "getloadavg"):
+            snap["cpu"] = min(100, round(100 * os.getloadavg()[0] / (os.cpu_count() or 1)))
+        return snap
+    vm = psutil.virtual_memory()
+    snap.update(cpu=round(psutil.cpu_percent(interval=None)), ram=round(vm.percent),
+                ram_used_gb=round((vm.total - vm.available) / 2**30, 1),
+                ram_total_gb=round(vm.total / 2**30, 1))
+    battery = psutil.sensors_battery() if hasattr(psutil, "sensors_battery") else None
+    if battery:
+        snap.update(battery=round(battery.percent), plugged=bool(battery.power_plugged))
+    return snap
+
+
 class ChatSession:
     def __init__(self, cfg: AppConfig, assistant: Any | None = None) -> None:
+        import time
+
+        self.started = time.time()
+        self.activity = "En espera"
         self.cfg = cfg
         self.events = EventLog()
         self.confirmer = WebConfirmer(self.events, cfg.language)
@@ -115,6 +146,7 @@ class ChatSession:
         if event in FACE_STATES:
             self.face_state = {"state": FACE_STATES[event], "level": 0.0}
         if event == "tool_start":
+            self.activity = f"Usando {data['name']}"
             args = data.get("arguments") or {}
             hint = next((str(v) for k, v in args.items() if k in {"path", "url", "name",
                                                                    "query", "packages"}), "")
@@ -143,15 +175,32 @@ class ChatSession:
             if text.startswith("/screen"):
                 text = "Mira mi pantalla y responde: " + (text[7:].strip() or "¿qué ves?")
             self.events.push("thinking")
+            self.activity = "Pensando"
             reply = self.assistant.ask(text)
             self.events.push("reply", text=reply.text or "(sin respuesta)")
         except Exception as exc:  # show the problem in the window instead of crashing
             log.exception("ask failed")
             self.events.push("error", text=f"{type(exc).__name__}: {exc}")
         finally:
+            self.activity = "En espera"
             self.face_state = {"state": "idle", "level": 0.0}
             self.events.push("idle")
             self.busy.release()
+
+    def info(self) -> dict[str, Any]:
+        import time
+
+        llm = self.cfg.llm
+        providers = [p for p in getattr(llm, "providers", [])]
+        first = providers[0] if providers else None
+        model = getattr(first, "model", None) or getattr(first, "kind", None) or "—"
+        return {
+            "name": self.cfg.assistant_name, "language": self.cfg.language,
+            "model": str(model), "mode": str(getattr(llm, "privacy_mode", "")) or "—",
+            "tools": len(self.assistant.tools), "uptime": int(time.time() - self.started),
+            "activity": self.activity, "state": self.face_state["state"],
+            "system": system_snapshot(),
+        }
 
     def _command(self, text: str) -> str | None:
         a = self.assistant
@@ -206,8 +255,7 @@ def make_server(session: ChatSession, token: str, port: int = 0) -> ThreadingHTT
                 after = int((query.get("after") or ["0"])[0])
                 self._json({"events": session.events.after(after)})
             elif url.path == "/api/info":
-                self._json({"name": session.cfg.assistant_name,
-                            "language": session.cfg.language})
+                self._json(session.info())
             else:
                 self._send(404, b"not found", "text/plain")
 
@@ -262,7 +310,7 @@ def run_window(cfg: AppConfig, browser: bool = False) -> None:
         finally:
             server.shutdown()
         return
-    webview.create_window("Open Vision", url, width=1000, height=700, min_size=(560, 420),
-                          background_color="#0a0c10")
+    webview.create_window("Open Vision", url, width=1280, height=780, min_size=(640, 480),
+                          background_color="#04050a")
     webview.start()
     server.shutdown()

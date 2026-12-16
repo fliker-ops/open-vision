@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vision</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #05060a; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04050a; }
   body.transparent { background: transparent; }
   canvas { display: block; width: 100vw; height: 100vh; }
 </style>
@@ -14,15 +14,15 @@
 <canvas id="c"></canvas>
 <script>
 /*
- * Open Vision — the face.
- * An iris behind glass: fine radial fibres around a pupil that breathes, a hairline dial
- * that turns while Vision thinks, and a quiet glow in the colour of the current state.
- * Everything is procedural (no images), so it stays sharp at any size.
- * States: idle, listening, thinking, working, speaking, alert, sleeping.
+ * Open Vision — the face: "el Núcleo".
+ * A sphere of light made of thousands of grains around a bright core, with satellites on
+ * tilted orbits. It turns slowly when idle, swells with your voice when listening, swirls
+ * while thinking, spins its orbits while working, pulses when speaking and glows red when it
+ * needs your permission. Everything is procedural, so it stays sharp at any size.
  *
- * Options: ?transparent=1 (no background) · ?mini=1 (no title, fills the window, for the
- * chat window header) · ?manual=1 (no loop; window.renderAt(seconds, state, level) draws one
- * frame, for deterministic video rendering). Live mode polls GET /state.
+ * Options: ?transparent=1 (no background) · ?mini=1 (no title, fills the window) ·
+ * ?manual=1 (no loop; window.renderAt(seconds, state, level) draws one frame, for video).
+ * Live mode polls GET state (relative to this page).
  */
 const params = new URLSearchParams(location.search);
 const MANUAL = params.has("manual");
@@ -41,215 +41,111 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
-// ---------------------------------------------------------------- palette per state
+// a: main colour, b: second colour (depth), spin: sphere turn speed, orbit: satellite speed,
+// swirl: how much grains wander, swell: sphere size
 const STATES = {
-  idle:      { iris: [226, 190, 128], glow: [214, 160, 82],  energy: 0.35, spin: 0.03, pupil: 0.36, label: "" },
-  listening: { iris: [118, 206, 255], glow: [40, 150, 255],  energy: 0.75, spin: 0.06, pupil: 0.44, label: "escuchando" },
-  thinking:  { iris: [176, 156, 255], glow: [120, 88, 255],  energy: 0.85, spin: 0.55, pupil: 0.32, label: "pensando" },
-  working:   { iris: [112, 226, 186], glow: [28, 186, 136],  energy: 0.8,  spin: 0.3,  pupil: 0.34, label: "trabajando" },
-  speaking:  { iris: [240, 204, 140], glow: [232, 168, 80],  energy: 0.7,  spin: 0.05, pupil: 0.38, label: "" },
-  alert:     { iris: [255, 132, 118], glow: [232, 56, 56],   energy: 1.0,  spin: 0.1,  pupil: 0.28, label: "atención" },
-  sleeping:  { iris: [118, 128, 160], glow: [60, 70, 130],   energy: 0.08, spin: 0.005, pupil: 0.4, label: "" },
+  idle:      { a: [120, 196, 255], b: [168, 128, 255], energy: 0.45, spin: 0.22, orbit: 0.5, swirl: 0.05, swell: 1.0,  label: "" },
+  listening: { a: [96, 226, 255],  b: [120, 170, 255], energy: 0.8,  spin: 0.3,  orbit: 0.7, swirl: 0.08, swell: 1.08, label: "escuchando" },
+  thinking:  { a: [178, 140, 255], b: [110, 120, 255], energy: 0.95, spin: 0.9,  orbit: 1.4, swirl: 0.22, swell: 0.96, label: "pensando" },
+  working:   { a: [96, 232, 196],  b: [100, 170, 255], energy: 0.9,  spin: 0.6,  orbit: 2.2, swirl: 0.12, swell: 1.0,  label: "trabajando" },
+  speaking:  { a: [150, 210, 255], b: [190, 150, 255], energy: 0.85, spin: 0.35, orbit: 0.8, swirl: 0.07, swell: 1.03, label: "" },
+  alert:     { a: [255, 120, 110], b: [255, 70, 140],  energy: 1.0,  spin: 0.4,  orbit: 1.0, swirl: 0.1,  swell: 1.04, label: "atención" },
+  sleeping:  { a: [90, 110, 170],  b: [80, 80, 150],   energy: 0.12, spin: 0.05, orbit: 0.1, swirl: 0.02, swell: 0.9,  label: "" },
 };
+const NUM = ["energy", "spin", "orbit", "swirl", "swell"];
 const lerp = (a, b, t) => a + (b - a) * t;
 const mix = (c1, c2, t) => c1.map((v, i) => lerp(v, c2[i], t));
 const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const TAU = Math.PI * 2;
 
-const vis = { iris: STATES.idle.iris.slice(), glow: STATES.idle.glow.slice(), energy: 0.35,
-              spin: 0.03, pupil: 0.36, level: 0, angle: 0, sleep: 0 };
+const vis = { a: STATES.idle.a.slice(), b: STATES.idle.b.slice(), level: 0, rot: 0, orbitT: 0 };
+for (const k of NUM) vis[k] = STATES.idle[k];
 let targetState = "idle", targetLevel = 0, label = "";
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-
-// iris fibres, fixed per run so the eye has a stable "fingerprint"
-const R0 = rng(11);
-const FIBRES = Array.from({ length: 168 }, (_, i) => ({
-  a: (i / 168) * TAU + (R0() - 0.5) * 0.03,
-  len: 0.78 + R0() * 0.2,
-  bend: (R0() - 0.5) * 0.16,
-  w: 0.5 + R0() * 1.1,
-  alpha: 0.18 + R0() * 0.5,
+const R0 = rng(3);
+const GRAINS = Array.from({ length: 3400 }, () => {
+  const u = R0() * 2 - 1;
+  return { u, th: R0() * TAU, sp: 0.5 + R0(), rad: 0.8 + 0.22 * Math.pow(R0(), 3),
+           ph: R0() * TAU, size: 0.7 + R0() * 1.1 };
+});
+const ORBITS = Array.from({ length: 5 }, (_, k) => ({
+  tilt: k * 0.63 + 0.3, r: 1.25 + k * 0.09, dir: k % 2 ? 1 : -1, ph: k * 1.7, b: k % 2 === 1,
 }));
-const CRYPTS = Array.from({ length: 14 }, () => ({ a: R0() * TAU, r: 0.55 + R0() * 0.25, s: 0.03 + R0() * 0.04 }));
 
-function blinkAmount(t) {
-  // a soft blink every ~5.5 s, plus a double blink now and then
-  const p = t % 5.5, q = (t + 2.1) % 17;
-  const b = (x) => (x > 0 && x < 0.22 ? Math.sin((x / 0.22) * Math.PI) : 0);
-  return Math.max(b(p - 5.1), b(q - 16.3));
-}
-function gaze(t) {
-  return [Math.sin(t * 0.31) * 0.6 + Math.sin(t * 0.83 + 1.3) * 0.4,
-          Math.sin(t * 0.27 + 2.0) * 0.5 + Math.sin(t * 0.61) * 0.3];
-}
-
-// ---------------------------------------------------------------- layers
 function drawBackground(cx, cy, R) {
   if (TRANSPARENT) { ctx.clearRect(0, 0, W, H); return; }
-  ctx.fillStyle = "#05060a";
+  ctx.fillStyle = "#04050a";
   ctx.fillRect(0, 0, W, H);
-  const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(W, H) * 0.7);
-  g.addColorStop(0, rgba(vis.glow, 0.10 + 0.08 * vis.energy));
-  g.addColorStop(0.35, rgba(vis.glow, 0.03));
+  const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(W, H) * 0.75);
+  g.addColorStop(0, rgba(vis.a, 0.12 + 0.08 * vis.energy));
+  g.addColorStop(0.4, rgba(vis.b, 0.035));
   g.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 }
 
-function drawDial(cx, cy, R, t, intro) {
-  const a = clamp((intro - 0.15) / 0.5) * (1 - vis.sleep * 0.7);
+function orbitPoint(o, cx, cy, R, ang) {
+  const rr = R * o.r, ex = Math.cos(ang) * rr, ey = Math.sin(ang) * rr * 0.32;
+  return [cx + ex * Math.cos(o.tilt) - ey * Math.sin(o.tilt), cy + ex * Math.sin(o.tilt) + ey * Math.cos(o.tilt),
+          Math.sin(ang)];
+}
+
+function drawOrbits(cx, cy, R, t, intro, front) {
+  const a = clamp((intro - 0.2) / 0.5);
   if (a <= 0) return;
-  const line = Math.max(1, 1.1 * DPR);
-  ctx.save();
-  ctx.translate(cx, cy);
-  // hairline rings
-  ctx.lineWidth = line;
-  ctx.strokeStyle = rgba(mix(vis.iris, [255, 255, 255], 0.5), 0.22 * a);
-  ctx.beginPath(); ctx.arc(0, 0, R * 1.52, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = rgba(vis.iris, 0.12 * a);
-  ctx.beginPath(); ctx.arc(0, 0, R * 1.2, 0, TAU); ctx.stroke();
-  // ticks
-  ctx.rotate(vis.angle);
-  for (let i = 0; i < 120; i++) {
-    const major = i % 10 === 0;
-    const r1 = R * (major ? 1.42 : 1.46), r2 = R * 1.5;
-    const ang = (i / 120) * TAU;
-    ctx.strokeStyle = rgba(vis.iris, (major ? 0.5 : 0.2) * a);
-    ctx.lineWidth = major ? line * 1.4 : line;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
-    ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
-    ctx.stroke();
-  }
-  ctx.restore();
-  // activity arcs: one sweeping arc while thinking, two while working, a full ring on alert
-  const busy = targetState === "thinking" || targetState === "working";
-  const arcs = targetState === "working" ? 2 : 1;
-  const arcA = busy ? 0.9 : targetState === "alert" ? 0.6 + 0.4 * Math.sin(t * 6) : 0.0;
-  if (arcA > 0.01) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.lineCap = "round";
-    ctx.lineWidth = line * 2.4;
-    ctx.shadowColor = rgba(vis.glow, 1);
-    ctx.shadowBlur = R * 0.12;
-    for (let k = 0; k < arcs; k++) {
-      const start = t * (targetState === "working" ? 2.2 : 1.6) + k * Math.PI;
-      const len = targetState === "alert" ? TAU : 0.9 + 0.35 * Math.sin(t * 1.7 + k);
-      ctx.strokeStyle = rgba(mix(vis.iris, [255, 255, 255], 0.3), arcA * a);
-      ctx.beginPath(); ctx.arc(0, 0, R * 1.52, start, start + len); ctx.stroke();
+  for (const o of ORBITS) {
+    const col = o.b ? vis.b : vis.a;
+    if (!front) {
+      ctx.strokeStyle = rgba(mix(col, [255, 255, 255], 0.3), (0.1 + 0.12 * vis.energy) * a);
+      ctx.lineWidth = Math.max(1, 1.2 * DPR);
+      ctx.beginPath(); ctx.ellipse(cx, cy, R * o.r, R * o.r * 0.32, o.tilt, 0, TAU); ctx.stroke();
     }
-    ctx.restore();
+    const ang = vis.orbitT * o.dir + o.ph;
+    const [px, py, z] = orbitPoint(o, cx, cy, R, ang);
+    if ((z > 0) !== front) continue;
+    const gr = R * (0.06 + 0.03 * vis.energy);
+    const g = ctx.createRadialGradient(px, py, 0, px, py, gr);
+    g.addColorStop(0, `rgba(255,255,255,${0.95 * a})`);
+    g.addColorStop(0.3, rgba(mix(col, [255, 255, 255], 0.5), 0.6 * a));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(px, py, gr, 0, TAU); ctx.fill();
   }
 }
 
-function drawSpeech(cx, cy, R, t) {
-  if (targetState !== "speaking" && targetState !== "listening") return;
-  ctx.save();
-  ctx.lineWidth = Math.max(1, 1.2 * DPR);
-  for (let i = 0; i < 3; i++) {
-    const p = ((t * 0.6 + i / 3) % 1);
-    const amp = targetState === "speaking" ? 0.5 + vis.level * 0.8 : 0.35;
-    ctx.strokeStyle = rgba(vis.iris, (1 - p) * 0.28 * amp);
-    ctx.beginPath(); ctx.arc(cx, cy, R * (1.04 + p * 0.42), 0, TAU); ctx.stroke();
+function drawSphere(cx, cy, R, t, intro) {
+  const appear = clamp(intro / 0.9);
+  const breathe = 1 + 0.025 * Math.sin(t * 1.1) + vis.level * 0.12;
+  const Rs = R * vis.swell * breathe * (0.6 + 0.4 * appear);
+  const s = Math.max(1, DPR * (R / 300));
+  for (const g of GRAINS) {
+    const th = g.th + vis.rot * g.sp + vis.swirl * 0.8 * Math.sin(t * 0.9 * g.sp + g.ph);
+    const wob = vis.swirl * Math.sin(t * 1.7 * g.sp + g.ph);
+    const u = g.u;
+    const ring = Math.sqrt(1 - u * u);
+    const z = Math.sin(th) * ring;
+    const rad = Rs * (g.rad + wob * 0.3);
+    const px = cx + Math.cos(th) * ring * rad;
+    const py = cy + u * rad * 0.98;
+    const m = (z + 1) / 2;
+    if (m < 0.35 && g.ph > 3.6) continue; // thin out the far side
+    const col = mix(vis.a, vis.b, 1 - m);
+    ctx.fillStyle = rgba(col, (0.1 + 0.45 * m) * appear);
+    const sz = g.size * s * (0.8 + m * 0.9);
+    ctx.fillRect(px, py, sz, sz);
   }
-  ctx.restore();
-}
-
-function drawIris(cx, cy, R, t, intro) {
-  const appear = clamp(intro / 0.6);
-  const open = (1 - blinkAmount(t)) * (1 - vis.sleep) * appear;
-  const [gx, gy] = gaze(t);
-  const ix = cx + gx * R * 0.05, iy = cy + gy * R * 0.04;
-
-  // glow behind the glass
-  ctx.save();
-  ctx.shadowColor = rgba(vis.glow, 0.55 * vis.energy + 0.15);
-  ctx.shadowBlur = R * (0.35 + 0.3 * vis.energy);
-  ctx.fillStyle = "#07080c";
-  ctx.beginPath(); ctx.arc(cx, cy, R * 1.02, 0, TAU); ctx.fill();
-  ctx.restore();
-
-  // the lid: the iris is seen through an opening that closes vertically when blinking
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, R * 1.02, Math.max(0.001, R * 1.02 * open), 0, 0, TAU);
-  ctx.clip();
-
-  // iris body
-  const body = ctx.createRadialGradient(ix, iy, R * 0.1, ix, iy, R);
-  body.addColorStop(0, rgba(mix(vis.iris, [0, 0, 0], 0.4), 1));
-  body.addColorStop(0.42, rgba(mix(vis.iris, [255, 255, 255], 0.12), 1));
-  body.addColorStop(0.7, rgba(mix(vis.iris, vis.glow, 0.7), 1));
-  body.addColorStop(0.9, rgba(mix(vis.glow, [0, 0, 0], 0.55), 1));
-  body.addColorStop(0.98, rgba(mix(vis.glow, [0, 0, 0], 0.85), 1));
-  body.addColorStop(1, "rgba(4,5,8,1)");
-  ctx.fillStyle = body;
-  ctx.beginPath(); ctx.arc(ix, iy, R, 0, TAU); ctx.fill();
-
-  // fibres
-  const pupilR = R * (vis.pupil + vis.level * 0.1 + 0.015 * Math.sin(t * 1.3));
-  ctx.lineCap = "round";
-  for (const f of FIBRES) {
-    const a = f.a + vis.angle * 0.15;
-    const r1 = pupilR * 1.04, r2 = R * f.len;
-    const mid = (r1 + r2) / 2;
-    ctx.strokeStyle = f.alpha > 0.45 ? rgba(mix(vis.iris, [255, 255, 255], 0.55), f.alpha * 0.6)
-                                     : rgba(mix(vis.glow, [0, 0, 0], 0.45), f.alpha * 0.7);
-    ctx.lineWidth = f.w * DPR * (R / 260);
-    ctx.beginPath();
-    ctx.moveTo(ix + Math.cos(a) * r1, iy + Math.sin(a) * r1);
-    ctx.quadraticCurveTo(ix + Math.cos(a + f.bend) * mid, iy + Math.sin(a + f.bend) * mid,
-                         ix + Math.cos(a) * r2, iy + Math.sin(a) * r2);
-    ctx.stroke();
-  }
-  // crypts: small darker pockets that give the iris depth
-  for (const c of CRYPTS) {
-    ctx.fillStyle = rgba(mix(vis.iris, [0, 0, 0], 0.5), 0.12);
-    ctx.beginPath();
-    ctx.ellipse(ix + Math.cos(c.a) * R * c.r, iy + Math.sin(c.a) * R * c.r, R * c.s, R * c.s * 0.45,
-                c.a, 0, TAU);
-    ctx.fill();
-  }
-  // collarette ring around the pupil
-  ctx.strokeStyle = rgba(mix(vis.iris, [255, 255, 255], 0.6), 0.35);
-  ctx.lineWidth = Math.max(1, R * 0.012);
-  ctx.beginPath(); ctx.arc(ix, iy, pupilR * 1.45, 0, TAU); ctx.stroke();
-
-  // pupil with a soft edge
-  const pg = ctx.createRadialGradient(ix, iy, pupilR * 0.7, ix, iy, pupilR * 1.08);
-  pg.addColorStop(0, "rgba(2,2,4,1)");
-  pg.addColorStop(1, "rgba(2,2,4,0)");
-  ctx.fillStyle = pg;
-  ctx.beginPath(); ctx.arc(ix, iy, pupilR * 1.08, 0, TAU); ctx.fill();
-
-  // glass: a soft highlight and a thin reflected arc
-  const hl = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.42, 0, cx - R * 0.38, cy - R * 0.42, R * 0.32);
-  hl.addColorStop(0, "rgba(255,255,255,0.55)");
-  hl.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = hl;
-  ctx.beginPath(); ctx.arc(cx - R * 0.38, cy - R * 0.42, R * 0.32, 0, TAU); ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.18)";
-  ctx.lineWidth = Math.max(1, R * 0.014);
-  ctx.beginPath(); ctx.arc(cx, cy, R * 0.86, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
-  ctx.restore();
-
-  // rim of the lens
-  ctx.save();
-  ctx.lineWidth = Math.max(1, R * 0.018);
-  ctx.strokeStyle = rgba(mix(vis.iris, [255, 255, 255], 0.35), 0.55 * appear);
-  ctx.beginPath(); ctx.arc(cx, cy, R * 1.02, 0, TAU); ctx.stroke();
-  // when closed or asleep, a calm horizontal line where the opening was
-  const closed = 1 - open / Math.max(appear, 0.001);
-  if (closed > 0.6) {
-    ctx.strokeStyle = rgba(vis.iris, 0.7 * closed);
-    ctx.lineWidth = Math.max(1.5, R * 0.025);
-    ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(cx - R * 0.9, cy); ctx.lineTo(cx + R * 0.9, cy); ctx.stroke();
-  }
-  ctx.restore();
+  // core
+  const pulse = targetState === "speaking" ? 0.12 * vis.level : 0.04 * Math.sin(t * 2.2);
+  const cr = R * (0.72 + pulse) * appear;
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+  g.addColorStop(0, `rgba(255,255,255,${0.95 * appear})`);
+  g.addColorStop(0.16, rgba(mix(vis.a, [255, 255, 255], 0.35), 0.75 * appear));
+  g.addColorStop(0.5, rgba(vis.b, 0.2 * vis.energy * appear));
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, cr, 0, TAU); ctx.fill();
 }
 
 function drawTitle(cx, cy, R, intro) {
@@ -258,47 +154,47 @@ function drawTitle(cx, cy, R, intro) {
   if (a <= 0) return;
   ctx.save();
   ctx.textAlign = "center";
-  const fs = Math.max(11 * DPR, R * 0.14);
-  const y = Math.min(H - fs * 1.6, cy + R * 2.0);
+  const fs = Math.max(11 * DPR, R * 0.13);
+  const y = Math.min(H - fs * 1.6, cy + R * 1.75);
   ctx.font = `300 ${fs}px "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
   ctx.letterSpacing = `${fs * 0.6}px`;
-  ctx.fillStyle = `rgba(236,236,242,${0.85 * a})`;
+  ctx.fillStyle = `rgba(236,238,246,${0.88 * a})`;
   ctx.fillText("VISION", cx + fs * 0.3, y);
   if (label) {
     ctx.font = `400 ${fs * 0.4}px "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
     ctx.letterSpacing = `${fs * 0.18}px`;
-    ctx.fillStyle = rgba(vis.iris, 0.85 * a);
+    ctx.fillStyle = rgba(vis.a, 0.85 * a);
     ctx.fillText(label.toUpperCase(), cx + fs * 0.09, y + fs * 0.85);
   }
   ctx.restore();
 }
 
-// ---------------------------------------------------------------- frame
 let lastT = 0;
 function frame(t, introT) {
   const dt = Math.min(0.1, Math.max(0, t - lastT));
   lastT = t;
   const st = STATES[targetState] || STATES.idle;
-  const k = 1 - Math.exp(-dt * 3.5);
-  vis.iris = mix(vis.iris, st.iris, k);
-  vis.glow = mix(vis.glow, st.glow, k);
-  vis.energy = lerp(vis.energy, st.energy, k);
-  vis.spin = lerp(vis.spin, st.spin, k);
-  vis.pupil = lerp(vis.pupil, st.pupil, 1 - Math.exp(-dt * 5));
-  vis.sleep = lerp(vis.sleep, targetState === "sleeping" ? 1 : 0, 1 - Math.exp(-dt * 2.5));
-  const speakLevel = targetState === "speaking"
-    ? (targetLevel || (0.3 + 0.35 * Math.abs(Math.sin(t * 9.1) * Math.sin(t * 3.7)))) : targetLevel;
-  vis.level = lerp(vis.level, speakLevel, 1 - Math.exp(-dt * 12));
-  vis.angle += dt * vis.spin;
+  const k = 1 - Math.exp(-dt * 3);
+  vis.a = mix(vis.a, st.a, k);
+  vis.b = mix(vis.b, st.b, k);
+  for (const n of NUM) vis[n] = lerp(vis[n], st[n], k);
+  const speak = targetState === "speaking"
+    ? (targetLevel || (0.3 + 0.4 * Math.abs(Math.sin(t * 9.1) * Math.sin(t * 3.7)))) : targetLevel;
+  vis.level = lerp(vis.level, speak, 1 - Math.exp(-dt * 12));
+  vis.rot += dt * vis.spin;
+  vis.orbitT += dt * vis.orbit;
   label = st.label;
 
-  const cx = W / 2, cy = MINI ? H / 2 : H * 0.45;
-  const R = MINI ? Math.min(W, H) * 0.31 : Math.min(W, H) * 0.2;
-  const intro = clamp(introT / 1.6);
+  const cx = W / 2, cy = MINI ? H / 2 : H * 0.46;
+  const R = MINI ? Math.min(W, H) * 0.26 : Math.min(W, H) * 0.22;
+  const intro = clamp(introT / 1.8);
   drawBackground(cx, cy, R);
-  drawDial(cx, cy, R, t, intro);
-  drawSpeech(cx, cy, R, t);
-  drawIris(cx, cy, R, t, intro);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  drawOrbits(cx, cy, R, t, intro, false);
+  drawSphere(cx, cy, R, t, intro);
+  drawOrbits(cx, cy, R, t, intro, true);
+  ctx.restore();
   drawTitle(cx, cy, R, intro);
 }
 

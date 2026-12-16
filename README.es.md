@@ -47,9 +47,9 @@ Las herramientas, el snake y la verificación de voz se ejecutaron de verdad; la
 * 🤝 **Funciona dentro de Claude.** `vision mcp` convierte a Visión en un servidor MCP y
   trae una skill de Claude: Claude Desktop y Claude Code pueden ver tu pantalla y usar todas
   las herramientas de Visión, y el ojo se ilumina en tu monitor mientras Claude trabaja. Configúralo con `vision connect-claude`.
-* ⌨️ **Si te da pena hablar, escríbele.** `vision app` abre una ventana tipo terminal. Pídele
+* ⌨️ **Si te da pena hablar, escríbele.** `vision app` abre un panel HUD con el núcleo de luz, una transcripción tipo terminal y el estado del sistema. Pídele
   un juego de snake y luego escribe *ábrelo* para jugarlo.
-* ✨ **Tiene cara.** Un iris tranquilo y animado en el monitor que elijas. Escucha, piensa,
+* ✨ **Tiene cara.** *El núcleo*: una esfera de luz con anillos en órbita, en el monitor que elijas. Escucha, piensa,
   trabaja y habla contigo, y su color te dice qué está haciendo.
 
 ## Instalación
@@ -65,7 +65,7 @@ vision voice enroll --owner          # lee 6 frases para que Visión aprenda tu 
 vision listen                        # manos libres: "Visión, créame un juego de snake"
 ```
 
-¿Prefieres escribir? `vision app` abre una ventana tipo terminal; `vision chat` hace lo mismo dentro de tu terminal. ¿Una sola orden? `vision ask "¿cómo está el clima en San
+¿Prefieres escribir? `vision app` abre el panel HUD; `vision chat` hace lo mismo dentro de tu terminal. ¿Una sola orden? `vision ask "¿cómo está el clima en San
 Salvador?"`.
 
 ### Conectar Claude
@@ -83,13 +83,15 @@ Instala [Ollama](https://ollama.com), luego `ollama pull qwen3:8b` y
 
 ## Escríbele en vez de hablarle
 
-`vision app` abre una ventana que funciona como una terminal: escribes lo que quieres, ves las
+`vision app` abre un panel HUD: el núcleo de luz en el centro, a la izquierda una transcripción
+que funciona como una terminal y a la derecha el estado del sistema (CPU, RAM, disco, batería,
+modelo, tiempo activo). Escribes lo que quieres, ves las
 herramientas que usa Visión y apruebas instalaciones o ejecuciones con un clic (o con las teclas
 `s` / `n`). Escribe *créame un juego de snake en Python* y luego *ábrelo*: el juego arranca.
 Visión recuerda el último programa que creó, aunque cierres y vuelvas a abrir.
 
 <div align="center">
-<img src="docs/assets/app.png" alt="Ventana de chat tipo terminal de Open Vision" width="760">
+<img src="docs/assets/app.png" alt="Panel HUD de Open Vision" width="760">
 </div>
 
 ## La cara de Visión
@@ -104,7 +106,7 @@ vision face set --monitor 2 --position center --size 560
 vision face show --demo                   # ver todas las expresiones
 ```
 
-Expresiones: reposo (dorado), escuchando (cian), pensando (violeta), trabajando (verde),
+Expresiones: reposo (azul), escuchando (cian), pensando (violeta), trabajando (verde agua),
 hablando (pulsos de luz) y atención (rojo).
 
 ## Comandos
@@ -112,7 +114,7 @@ hablando (pulsos de luz) y atención (rojo).
 | Comando | Qué hace |
 |---|---|
 | `vision init` | Crea la configuración, elige el monitor del ojo y revisa todo |
-| `vision app` | Ventana de chat tipo terminal con el ojo arriba; los permisos son botones |
+| `vision app` | Panel HUD: núcleo, transcripción tipo terminal y estado del sistema; los permisos son botones |
 | `vision chat` | Chat de texto con el ojo en pantalla (`/screen`, `/suggest`, `/memory`, `/audit`) |
 | `vision listen` | Modo voz con palabra de activación y bloqueo por voz |
 | `vision ask "…"` | Una orden desde la terminal |

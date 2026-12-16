@@ -2,10 +2,12 @@
 
 ## Unreleased
 
-* New face: an animated iris behind glass with a hairline dial, replacing the eye with
-  lightning rays. Same states and API, plus `?mini=1` for small embeds.
-* `vision app`: a terminal-style chat window for people who prefer typing. Tool activity is
-  shown live and permission prompts are buttons (dangerous ones still need "si" typed).
+* New face, *the core*: a sphere of light grains with tilted orbit rings, replacing the eye
+  with lightning rays. Same states and API, plus `?mini=1` for small embeds. It is also the
+  new logo.
+* `vision app`: a full-screen HUD for people who prefer typing, with the core in the middle,
+  a terminal-style transcript and live system stats. Layout and panel style adapted from
+  OpenUltron (Apache-2.0, see NOTICE). Tool activity is shown live and permission prompts are buttons (dangerous ones still need "si" typed).
 * "ábrelo" / "ejecútalo" / "run it" starts the program Vision built last, without a model
   call, after the usual permission prompt. Remembered across restarts.
 

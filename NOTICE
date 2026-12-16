@@ -1,0 +1,21 @@
+Open Vision
+Copyright 2026 fliker-ops and Open Vision contributors.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The layout and panel style of the `vision app` window
+(src/openvision/ui/hud.html: header with brand and clock, transcript panel,
+system panel with meters and health ring, "now" panel and command bar) are
+adapted from OpenUltron, used under the Apache License, Version 2.0:
+
+  OpenUltron
+  Copyright 2026 Nitish (https://github.com/codeWithNitish01)
+  https://github.com/codeWithNitish01/OpenUltron
+
+OpenUltron is itself a derivative of OpenJarvis
+(https://github.com/open-jarvis/OpenJarvis), Copyright The OpenJarvis Authors
+and contributors, Apache License, Version 2.0.
+
+The HUD was rewritten from scratch as a single HTML file for Open Vision; no
+source files were copied. The animated "core" face, the logo, and all other code
+are original to Open Vision. Open Vision is an independent project and is not
+affiliated with or endorsed by the OpenUltron or OpenJarvis authors.
