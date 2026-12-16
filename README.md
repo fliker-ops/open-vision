@@ -13,6 +13,8 @@ asks before it touches your system, and tells you things before you ask.**
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 ![MCP](https://img.shields.io/badge/MCP-server-8A2BE2)
+
+**[Website, install guide and full tool catalog →](https://fliker-ops.github.io/open-vision/)**
 [![GitHub stars](https://img.shields.io/github/stars/fliker-ops/open-vision?style=social)](https://github.com/fliker-ops/open-vision/stargazers)
 
 **[Install](https://github.com/fliker-ops/open-vision/blob/main/docs/install.md)** · [Español](https://github.com/fliker-ops/open-vision/blob/main/README.es.md) · [Tools](https://github.com/fliker-ops/open-vision/blob/main/docs/tools.md) ·

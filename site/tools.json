@@ -1,0 +1,3192 @@
+{
+ "version": "0.1.0",
+ "total": 178,
+ "kits": [
+  {
+   "id": "files",
+   "title": "Archivos",
+   "summary": "Crea, lee y lista archivos en tu carpeta de trabajo.",
+   "ask": "Créame un archivo notas.txt con la lista del súper",
+   "tools": [
+    {
+     "name": "write_file",
+     "description": "Create a file in the user's workspace with the given content.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path inside the workspace, e.g. \"snake/snake.py\"."
+      },
+      {
+       "name": "content",
+       "type": "string",
+       "required": true,
+       "description": "Full file content."
+      },
+      {
+       "name": "overwrite",
+       "type": "boolean",
+       "required": false,
+       "description": "Replace an existing file. Requires user confirmation."
+      }
+     ],
+     "call": "write_file(path=\"…\", content=\"…\")"
+    },
+    {
+     "name": "read_file",
+     "description": "Read a text file from the workspace.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path inside the workspace."
+      }
+     ],
+     "call": "read_file(path=\"…\")"
+    },
+    {
+     "name": "list_files",
+     "description": "List files and folders inside a workspace directory.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": false,
+       "description": "Relative directory inside the workspace."
+      }
+     ],
+     "call": "list_files()"
+    }
+   ]
+  },
+  {
+   "id": "code",
+   "title": "Código e instalaciones",
+   "summary": "Escribe, revisa y ejecuta programas; instala paquetes con tu permiso.",
+   "ask": "Créame un juego de snake en Python y ábrelo",
+   "tools": [
+    {
+     "name": "check_python_file",
+     "description": "Check a Python file for syntax errors and imports that are not installed.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path of the .py file inside the workspace."
+      }
+     ],
+     "call": "check_python_file(path=\"…\")"
+    },
+    {
+     "name": "install_python_packages",
+     "description": "Ask the user for permission, then pip-install packages into Vision's environment.",
+     "risk": "confirm",
+     "params": [
+      {
+       "name": "packages",
+       "type": "array",
+       "required": true,
+       "description": "PyPI package names, e.g. [\"pygame\"]."
+      },
+      {
+       "name": "reason",
+       "type": "string",
+       "required": true,
+       "description": "One sentence telling the user why they are needed."
+      }
+     ],
+     "call": "install_python_packages(packages=[…], reason=\"…\")"
+    },
+    {
+     "name": "install_system_tool",
+     "description": "Ask permission, then install a program (git, node, ffmpeg, ollama...) with the OS package manager (winget, Homebrew or apt).",
+     "risk": "confirm",
+     "params": [
+      {
+       "name": "executable",
+       "type": "string",
+       "required": true,
+       "description": "Command name, e.g. \"git\"."
+      }
+     ],
+     "call": "install_system_tool(executable=\"…\")"
+    },
+    {
+     "name": "which",
+     "description": "Tell whether a command-line program is installed and where.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "executable",
+       "type": "string",
+       "required": true,
+       "description": "Command name, e.g. \"node\"."
+      }
+     ],
+     "call": "which(executable=\"…\")"
+    },
+    {
+     "name": "run_python",
+     "description": "Run a Python file from the workspace after the user approves it. Missing imports are detected first and the user is asked whether to install them.",
+     "risk": "confirm",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path of the .py file inside the workspace."
+      },
+      {
+       "name": "args",
+       "type": "array",
+       "required": false,
+       "description": "Command-line arguments."
+      },
+      {
+       "name": "interactive",
+       "type": "boolean",
+       "required": false,
+       "description": "True for programs with a window or game loop (launched detached)."
+      }
+     ],
+     "call": "run_python(path=\"…\")"
+    },
+    {
+     "name": "run_shell",
+     "description": "Run a shell command. Disabled unless safety.allow_shell is true; every call needs explicit approval.",
+     "risk": "danger",
+     "params": [
+      {
+       "name": "command",
+       "type": "string",
+       "required": true,
+       "description": "The exact command line."
+      }
+     ],
+     "call": "run_shell(command=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "screen",
+   "title": "Pantalla",
+   "summary": "Toma capturas y entiende lo que estás viendo.",
+   "ask": "¿Qué significa este error que tengo en pantalla?",
+   "tools": [
+    {
+     "name": "look_at_screen",
+     "description": "Take a screenshot of the user's screen and answer a question about what is visible (errors, code, documents, apps). Use whenever the user says \"look at my screen\", \"what is this\", or refers to something they are seeing.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "question",
+       "type": "string",
+       "required": true,
+       "description": "What to find out from the screen."
+      },
+      {
+       "name": "monitor",
+       "type": "integer",
+       "required": false,
+       "description": "Monitor number, 1 = primary."
+      }
+     ],
+     "call": "look_at_screen(question=\"…\")"
+    },
+    {
+     "name": "save_screenshot",
+     "description": "Save a screenshot of the primary screen into the workspace.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "filename",
+       "type": "string",
+       "required": false,
+       "description": "File name inside the workspace."
+      }
+     ],
+     "call": "save_screenshot()"
+    }
+   ]
+  },
+  {
+   "id": "system",
+   "title": "Escritorio",
+   "summary": "Abre apps, enlaces y carpetas.",
+   "ask": "Abre la carpeta de descargas",
+   "tools": [
+    {
+     "name": "current_datetime",
+     "description": "Get the current local date and time.",
+     "risk": "safe",
+     "params": [],
+     "call": "current_datetime()"
+    },
+    {
+     "name": "system_status",
+     "description": "Report OS, CPU, RAM, disk and battery status.",
+     "risk": "safe",
+     "params": [],
+     "call": "system_status()"
+    },
+    {
+     "name": "open_url",
+     "description": "Open a web page in the default browser.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "url",
+       "type": "string",
+       "required": true,
+       "description": "http(s) URL."
+      }
+     ],
+     "call": "open_url(url=\"…\")"
+    },
+    {
+     "name": "open_app",
+     "description": "Open a desktop application by name (asks the user first).",
+     "risk": "confirm",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "required": true,
+       "description": "Application name, e.g. \"notepad\", \"Visual Studio Code\", \"spotify\"."
+      }
+     ],
+     "call": "open_app(name=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "web",
+   "title": "Web",
+   "summary": "Busca en internet y lee páginas.",
+   "ask": "Busca las noticias de hoy sobre IA",
+   "tools": [
+    {
+     "name": "web_search",
+     "description": "Search the web for current information.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "query",
+       "type": "string",
+       "required": true,
+       "description": "Search terms."
+      },
+      {
+       "name": "max_results",
+       "type": "integer",
+       "required": false,
+       "description": "How many results to return (1-10)."
+      }
+     ],
+     "call": "web_search(query=\"…\")"
+    },
+    {
+     "name": "read_web_page",
+     "description": "Download a web page and return its readable text.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "url",
+       "type": "string",
+       "required": true,
+       "description": "http(s) URL."
+      }
+     ],
+     "call": "read_web_page(url=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "memory_tools",
+   "title": "Memoria y recordatorios",
+   "summary": "Recuerda datos tuyos y te avisa a la hora que digas.",
+   "ask": "Recuérdame a las 6 que llame a mi mamá",
+   "tools": [
+    {
+     "name": "remember",
+     "description": "Save a durable fact about the user (preferences, projects, names) to local memory.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "key",
+       "type": "string",
+       "required": true,
+       "description": "Short identifier, e.g. \"favorite_language\"."
+      },
+      {
+       "name": "value",
+       "type": "string",
+       "required": true,
+       "description": "The fact."
+      },
+      {
+       "name": "tags",
+       "type": "array",
+       "required": false,
+       "description": "Optional labels."
+      }
+     ],
+     "call": "remember(key=\"…\", value=\"…\")"
+    },
+    {
+     "name": "recall",
+     "description": "Search local memory for facts about the user.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "query",
+       "type": "string",
+       "required": false,
+       "description": "Words to search for; empty returns the most recent facts."
+      }
+     ],
+     "call": "recall()"
+    },
+    {
+     "name": "forget",
+     "description": "Delete a fact from local memory.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "key",
+       "type": "string",
+       "required": true,
+       "description": "The fact's identifier."
+      }
+     ],
+     "call": "forget(key=\"…\")"
+    },
+    {
+     "name": "set_reminder",
+     "description": "Remind the user of something after a number of minutes.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "message",
+       "type": "string",
+       "required": true,
+       "description": "What to say when the reminder fires."
+      },
+      {
+       "name": "minutes_from_now",
+       "type": "number",
+       "required": true,
+       "description": "Delay in minutes."
+      }
+     ],
+     "call": "set_reminder(message=\"…\", minutes_from_now=1.5)"
+    }
+   ]
+  },
+  {
+   "id": "meta",
+   "title": "Descubrir herramientas",
+   "summary": "Encuentra la herramienta correcta para cada pedido.",
+   "ask": "¿Qué herramientas tienes para trabajar con CSV?",
+   "tools": [
+    {
+     "name": "find_tools",
+     "description": "Search Vision's full toolbox (150+ tools: git, math, dates, files, network, images, notes, weather, translation...) and enable the matching tools for this task. Call this whenever you need a capability you don't currently see.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "query",
+       "type": "string",
+       "required": true,
+       "description": "What you need, in English, e.g. \"convert currency\" or \"git commit\"."
+      }
+     ],
+     "call": "find_tools(query=\"…\")"
+    },
+    {
+     "name": "list_toolkits",
+     "description": "List every toolkit and how many tools it has.",
+     "risk": "safe",
+     "params": [],
+     "call": "list_toolkits()"
+    }
+   ]
+  },
+  {
+   "id": "text_tools",
+   "title": "Texto",
+   "summary": "Cuenta, limpia, transforma y compara textos.",
+   "ask": "Pon este texto en formato título",
+   "tools": [
+    {
+     "name": "text_stats",
+     "description": "Count characters, words, sentences and lines, and estimate reading time.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "The text to analyse."
+      }
+     ],
+     "call": "text_stats(text=\"…\")"
+    },
+    {
+     "name": "change_case",
+     "description": "Convert text to another letter case or naming style.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      },
+      {
+       "name": "case",
+       "type": "string",
+       "required": true,
+       "description": "Target case."
+      }
+     ],
+     "call": "change_case(text=\"…\", case=\"…\")"
+    },
+    {
+     "name": "slugify",
+     "description": "Make a URL/file-name friendly slug (\"¡Hola Mundo!\" -> \"hola-mundo\").",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      }
+     ],
+     "call": "slugify(text=\"…\")"
+    },
+    {
+     "name": "reverse_text",
+     "description": "Reverse a string.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      }
+     ],
+     "call": "reverse_text(text=\"…\")"
+    },
+    {
+     "name": "regex_find",
+     "description": "Find all matches of a regular expression in a text.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "pattern",
+       "type": "string",
+       "required": true,
+       "description": "Python regular expression."
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Text to search."
+      }
+     ],
+     "call": "regex_find(pattern=\"…\", text=\"…\")"
+    },
+    {
+     "name": "regex_replace",
+     "description": "Replace every match of a regular expression.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "pattern",
+       "type": "string",
+       "required": true,
+       "description": "Python regular expression."
+      },
+      {
+       "name": "replacement",
+       "type": "string",
+       "required": true,
+       "description": "Replacement (supports \\1 groups)."
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      }
+     ],
+     "call": "regex_replace(pattern=\"…\", replacement=\"…\", text=\"…\")"
+    },
+    {
+     "name": "extract_emails",
+     "description": "Extract unique email addresses from a text.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      }
+     ],
+     "call": "extract_emails(text=\"…\")"
+    },
+    {
+     "name": "extract_urls",
+     "description": "Extract unique URLs from a text.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      }
+     ],
+     "call": "extract_urls(text=\"…\")"
+    },
+    {
+     "name": "extract_numbers",
+     "description": "Extract every number from a text and give their sum.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      }
+     ],
+     "call": "extract_numbers(text=\"…\")"
+    },
+    {
+     "name": "dedupe_lines",
+     "description": "Remove duplicate lines, keeping the first occurrence order.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Multi-line text."
+      }
+     ],
+     "call": "dedupe_lines(text=\"…\")"
+    },
+    {
+     "name": "sort_lines",
+     "description": "Sort lines alphabetically or numerically.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Multi-line text."
+      },
+      {
+       "name": "reverse",
+       "type": "boolean",
+       "required": false,
+       "description": "Descending order."
+      },
+      {
+       "name": "numeric",
+       "type": "boolean",
+       "required": false,
+       "description": "Sort by the leading number of each line."
+      }
+     ],
+     "call": "sort_lines(text=\"…\")"
+    },
+    {
+     "name": "wrap_text",
+     "description": "Re-wrap text to a maximum line width.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      },
+      {
+       "name": "width",
+       "type": "integer",
+       "required": false,
+       "description": "Maximum characters per line."
+      }
+     ],
+     "call": "wrap_text(text=\"…\")"
+    },
+    {
+     "name": "text_diff",
+     "description": "Show a unified diff between two texts.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "original",
+       "type": "string",
+       "required": true,
+       "description": "First version."
+      },
+      {
+       "name": "changed",
+       "type": "string",
+       "required": true,
+       "description": "Second version."
+      }
+     ],
+     "call": "text_diff(original=\"…\", changed=\"…\")"
+    },
+    {
+     "name": "word_frequency",
+     "description": "List the most frequent words (ignores words of 3 letters or fewer).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      },
+      {
+       "name": "top",
+       "type": "integer",
+       "required": false,
+       "description": "How many words to show."
+      }
+     ],
+     "call": "word_frequency(text=\"…\")"
+    },
+    {
+     "name": "lorem_ipsum",
+     "description": "Generate placeholder text.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "paragraphs",
+       "type": "integer",
+       "required": false,
+       "description": "Number of paragraphs (1-10)."
+      }
+     ],
+     "call": "lorem_ipsum()"
+    }
+   ]
+  },
+  {
+   "id": "math_tools",
+   "title": "Matemáticas y finanzas",
+   "summary": "Cálculos, unidades, préstamos e intereses.",
+   "ask": "¿Cuánto pago al mes por un préstamo de $5,000 al 12 % a 3 años?",
+   "tools": [
+    {
+     "name": "calculate",
+     "description": "Evaluate a math expression exactly (e.g. \"sqrt(2)*3^4\", \"15% of\" -> use percentage).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "expression",
+       "type": "string",
+       "required": true,
+       "description": "Arithmetic with + - * / ^ and functions like sqrt, sin, log."
+      }
+     ],
+     "call": "calculate(expression=\"…\")"
+    },
+    {
+     "name": "unit_convert",
+     "description": "Convert between units: length, mass, volume, speed, data size, time, temperature (c, f, k).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "value",
+       "type": "number",
+       "required": true,
+       "description": "Amount."
+      },
+      {
+       "name": "from_unit",
+       "type": "string",
+       "required": true,
+       "description": "e.g. \"km\", \"lb\", \"f\", \"gb\"."
+      },
+      {
+       "name": "to_unit",
+       "type": "string",
+       "required": true,
+       "description": "e.g. \"mi\", \"kg\", \"c\", \"mib\"."
+      }
+     ],
+     "call": "unit_convert(value=1.5, from_unit=\"…\", to_unit=\"…\")"
+    },
+    {
+     "name": "percentage",
+     "description": "Compute what percent ``part`` is of ``whole`` and the percent change between them.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "part",
+       "type": "number",
+       "required": true,
+       "description": "The part (or new value)."
+      },
+      {
+       "name": "whole",
+       "type": "number",
+       "required": true,
+       "description": "The whole (or old value)."
+      }
+     ],
+     "call": "percentage(part=1.5, whole=1.5)"
+    },
+    {
+     "name": "stats_summary",
+     "description": "Descriptive statistics: count, mean, median, mode, stdev, min, max.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "numbers",
+       "type": "array",
+       "required": true,
+       "description": "The data."
+      }
+     ],
+     "call": "stats_summary(numbers=[…])"
+    },
+    {
+     "name": "solve_quadratic",
+     "description": "Solve a·x² + b·x + c = 0 (real and complex roots).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "a",
+       "type": "number",
+       "required": true,
+       "description": "Coefficient of x²."
+      },
+      {
+       "name": "b",
+       "type": "number",
+       "required": true,
+       "description": "Coefficient of x."
+      },
+      {
+       "name": "c",
+       "type": "number",
+       "required": true,
+       "description": "Constant."
+      }
+     ],
+     "call": "solve_quadratic(a=1.5, b=1.5, c=1.5)"
+    },
+    {
+     "name": "is_prime",
+     "description": "Check whether an integer is prime.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "n",
+       "type": "integer",
+       "required": true,
+       "description": "Integer to test."
+      }
+     ],
+     "call": "is_prime(n=10)"
+    },
+    {
+     "name": "factorize",
+     "description": "Prime factorisation of an integer.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "n",
+       "type": "integer",
+       "required": true,
+       "description": "Integer ≥ 2."
+      }
+     ],
+     "call": "factorize(n=10)"
+    },
+    {
+     "name": "gcd_lcm",
+     "description": "Greatest common divisor and least common multiple.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "numbers",
+       "type": "array",
+       "required": true,
+       "description": "Two or more integers."
+      }
+     ],
+     "call": "gcd_lcm(numbers=[…])"
+    },
+    {
+     "name": "base_convert",
+     "description": "Convert an integer between bases 2-36 (binary, octal, hex...).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "number",
+       "type": "string",
+       "required": true,
+       "description": "The number as text, e.g. \"ff\"."
+      },
+      {
+       "name": "from_base",
+       "type": "integer",
+       "required": false,
+       "description": "Source base."
+      },
+      {
+       "name": "to_base",
+       "type": "integer",
+       "required": false,
+       "description": "Target base."
+      }
+     ],
+     "call": "base_convert(number=\"…\")"
+    },
+    {
+     "name": "roman_numeral",
+     "description": "Convert between Arabic and Roman numerals.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "value",
+       "type": "string",
+       "required": true,
+       "description": "\"2024\" or \"MMXXIV\"."
+      }
+     ],
+     "call": "roman_numeral(value=\"…\")"
+    },
+    {
+     "name": "random_number",
+     "description": "Generate random integers (dice, raffles, decisions).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "minimum",
+       "type": "integer",
+       "required": false,
+       "description": "Lowest value."
+      },
+      {
+       "name": "maximum",
+       "type": "integer",
+       "required": false,
+       "description": "Highest value."
+      },
+      {
+       "name": "count",
+       "type": "integer",
+       "required": false,
+       "description": "How many numbers."
+      }
+     ],
+     "call": "random_number()"
+    },
+    {
+     "name": "compound_interest",
+     "description": "Future value of savings with compound interest and optional monthly deposits.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "principal",
+       "type": "number",
+       "required": true,
+       "description": "Starting amount."
+      },
+      {
+       "name": "annual_rate_percent",
+       "type": "number",
+       "required": true,
+       "description": "Interest rate per year, e.g. 5."
+      },
+      {
+       "name": "years",
+       "type": "number",
+       "required": true,
+       "description": "Duration."
+      },
+      {
+       "name": "times_per_year",
+       "type": "integer",
+       "required": false,
+       "description": "Compounding periods per year."
+      },
+      {
+       "name": "monthly_contribution",
+       "type": "number",
+       "required": false,
+       "description": "Extra deposit each month."
+      }
+     ],
+     "call": "compound_interest(principal=1.5, annual_rate_percent=1.5, years=1.5)"
+    },
+    {
+     "name": "loan_payment",
+     "description": "Monthly payment, total paid and total interest of a fixed-rate loan.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "amount",
+       "type": "number",
+       "required": true,
+       "description": "Loan amount."
+      },
+      {
+       "name": "annual_rate_percent",
+       "type": "number",
+       "required": true,
+       "description": "Interest rate per year."
+      },
+      {
+       "name": "years",
+       "type": "number",
+       "required": true,
+       "description": "Term in years."
+      }
+     ],
+     "call": "loan_payment(amount=1.5, annual_rate_percent=1.5, years=1.5)"
+    },
+    {
+     "name": "bmi",
+     "description": "Body-mass index with its WHO category.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "weight_kg",
+       "type": "number",
+       "required": true,
+       "description": "Weight in kilograms."
+      },
+      {
+       "name": "height_cm",
+       "type": "number",
+       "required": true,
+       "description": "Height in centimetres."
+      }
+     ],
+     "call": "bmi(weight_kg=1.5, height_cm=1.5)"
+    }
+   ]
+  },
+  {
+   "id": "time_tools",
+   "title": "Fechas y zonas horarias",
+   "summary": "Diferencias de fechas, husos horarios y calendarios.",
+   "ask": "¿Qué hora es en Tokio?",
+   "tools": [
+    {
+     "name": "days_between",
+     "description": "Count days (and weeks) between two dates.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "start",
+       "type": "string",
+       "required": true,
+       "description": "YYYY-MM-DD or \"today\"."
+      },
+      {
+       "name": "end",
+       "type": "string",
+       "required": true,
+       "description": "YYYY-MM-DD or \"today\"."
+      }
+     ],
+     "call": "days_between(start=\"…\", end=\"…\")"
+    },
+    {
+     "name": "add_to_date",
+     "description": "Add or subtract days/weeks/hours from a date.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "date",
+       "type": "string",
+       "required": true,
+       "description": "YYYY-MM-DD or \"today\"."
+      },
+      {
+       "name": "days",
+       "type": "integer",
+       "required": false,
+       "description": "Days to add (negative to subtract)."
+      },
+      {
+       "name": "weeks",
+       "type": "integer",
+       "required": false,
+       "description": "Weeks to add."
+      },
+      {
+       "name": "hours",
+       "type": "integer",
+       "required": false,
+       "description": "Hours to add."
+      }
+     ],
+     "call": "add_to_date(date=\"…\")"
+    },
+    {
+     "name": "weekday_of",
+     "description": "Which day of the week a date falls on.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "date",
+       "type": "string",
+       "required": true,
+       "description": "YYYY-MM-DD."
+      }
+     ],
+     "call": "weekday_of(date=\"…\")"
+    },
+    {
+     "name": "time_in_zone",
+     "description": "Current time in a time zone.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "timezone",
+       "type": "string",
+       "required": true,
+       "description": "IANA name, e.g. \"Europe/Madrid\", \"Asia/Tokyo\"."
+      }
+     ],
+     "call": "time_in_zone(timezone=\"…\")"
+    },
+    {
+     "name": "convert_timezone",
+     "description": "Convert a date-time from one time zone to another.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "time",
+       "type": "string",
+       "required": true,
+       "description": "\"YYYY-MM-DD HH:MM\"."
+      },
+      {
+       "name": "from_zone",
+       "type": "string",
+       "required": true,
+       "description": "Source IANA zone."
+      },
+      {
+       "name": "to_zone",
+       "type": "string",
+       "required": true,
+       "description": "Target IANA zone."
+      }
+     ],
+     "call": "convert_timezone(time=\"…\", from_zone=\"…\", to_zone=\"…\")"
+    },
+    {
+     "name": "unix_timestamp",
+     "description": "Unix timestamp of a date (or now).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "date",
+       "type": "string",
+       "required": false,
+       "description": "\"YYYY-MM-DD HH:MM\" or \"now\"."
+      }
+     ],
+     "call": "unix_timestamp()"
+    },
+    {
+     "name": "from_timestamp",
+     "description": "Human date for a Unix timestamp (seconds or milliseconds).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "timestamp",
+       "type": "number",
+       "required": true,
+       "description": "The timestamp."
+      }
+     ],
+     "call": "from_timestamp(timestamp=1.5)"
+    },
+    {
+     "name": "countdown_to",
+     "description": "Time left until a date (birthdays, deadlines, holidays).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "date",
+       "type": "string",
+       "required": true,
+       "description": "\"YYYY-MM-DD\" or \"YYYY-MM-DD HH:MM\"."
+      }
+     ],
+     "call": "countdown_to(date=\"…\")"
+    },
+    {
+     "name": "age_from_birthdate",
+     "description": "Exact age and days until the next birthday.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "birthdate",
+       "type": "string",
+       "required": true,
+       "description": "YYYY-MM-DD."
+      }
+     ],
+     "call": "age_from_birthdate(birthdate=\"…\")"
+    },
+    {
+     "name": "week_number",
+     "description": "ISO week number and day of the year.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "date",
+       "type": "string",
+       "required": false,
+       "description": "YYYY-MM-DD or \"today\"."
+      }
+     ],
+     "call": "week_number()"
+    }
+   ]
+  },
+  {
+   "id": "crypto_tools",
+   "title": "Codificación y seguridad",
+   "summary": "Hashes, base64, contraseñas seguras y UUID.",
+   "ask": "Genérame una contraseña segura de 20 caracteres",
+   "tools": [
+    {
+     "name": "base64_encode",
+     "description": "Encode text as Base64.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      }
+     ],
+     "call": "base64_encode(text=\"…\")"
+    },
+    {
+     "name": "base64_decode",
+     "description": "Decode Base64 into text.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "data",
+       "type": "string",
+       "required": true,
+       "description": "Base64 string."
+      }
+     ],
+     "call": "base64_decode(data=\"…\")"
+    },
+    {
+     "name": "url_encode",
+     "description": "Percent-encode text for use in a URL.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      }
+     ],
+     "call": "url_encode(text=\"…\")"
+    },
+    {
+     "name": "url_decode",
+     "description": "Decode a percent-encoded URL string.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Encoded text."
+      }
+     ],
+     "call": "url_decode(text=\"…\")"
+    },
+    {
+     "name": "hash_text",
+     "description": "Hash a text.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input text."
+      },
+      {
+       "name": "algorithm",
+       "type": "string",
+       "required": false,
+       "description": "Hash algorithm."
+      }
+     ],
+     "call": "hash_text(text=\"…\")"
+    },
+    {
+     "name": "hash_file",
+     "description": "Checksum of a workspace file (verify downloads).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path in the workspace."
+      },
+      {
+       "name": "algorithm",
+       "type": "string",
+       "required": false,
+       "description": "Hash algorithm."
+      }
+     ],
+     "call": "hash_file(path=\"…\")"
+    },
+    {
+     "name": "generate_password",
+     "description": "Generate a cryptographically secure password.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "length",
+       "type": "integer",
+       "required": false,
+       "description": "Characters (8-128)."
+      },
+      {
+       "name": "symbols",
+       "type": "boolean",
+       "required": false,
+       "description": "Include punctuation."
+      }
+     ],
+     "call": "generate_password()"
+    },
+    {
+     "name": "generate_passphrase",
+     "description": "Generate an easy-to-remember random passphrase.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "words",
+       "type": "integer",
+       "required": false,
+       "description": "Number of words (4-10)."
+      }
+     ],
+     "call": "generate_passphrase()"
+    },
+    {
+     "name": "password_strength",
+     "description": "Estimate a password's strength (entropy in bits). The password is not stored.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "password",
+       "type": "string",
+       "required": true,
+       "description": "Password to evaluate."
+      }
+     ],
+     "call": "password_strength(password=\"…\")"
+    },
+    {
+     "name": "generate_uuid",
+     "description": "Generate random UUID v4 identifiers.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "count",
+       "type": "integer",
+       "required": false,
+       "description": "How many."
+      }
+     ],
+     "call": "generate_uuid()"
+    },
+    {
+     "name": "jwt_decode",
+     "description": "Decode a JWT's header and payload (no signature verification) to inspect claims.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "token",
+       "type": "string",
+       "required": true,
+       "description": "The JWT."
+      }
+     ],
+     "call": "jwt_decode(token=\"…\")"
+    },
+    {
+     "name": "hex_encode",
+     "description": "Convert text to hexadecimal, or hex back to text.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input."
+      },
+      {
+       "name": "decode",
+       "type": "boolean",
+       "required": false,
+       "description": "True to decode hex into text."
+      }
+     ],
+     "call": "hex_encode(text=\"…\")"
+    },
+    {
+     "name": "html_escape",
+     "description": "Escape (or unescape) HTML special characters.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Input."
+      },
+      {
+       "name": "unescape",
+       "type": "boolean",
+       "required": false,
+       "description": "True to convert entities back to characters."
+      }
+     ],
+     "call": "html_escape(text=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "data_tools",
+   "title": "Datos (JSON, CSV, TOML)",
+   "summary": "Lee, valida, convierte y resume datos.",
+   "ask": "Convierte ventas.csv a JSON",
+   "tools": [
+    {
+     "name": "format_json",
+     "description": "Pretty-print (or validate) JSON.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "JSON text."
+      },
+      {
+       "name": "indent",
+       "type": "integer",
+       "required": false,
+       "description": "Spaces per level (0 = minify)."
+      }
+     ],
+     "call": "format_json(text=\"…\")"
+    },
+    {
+     "name": "json_query",
+     "description": "Extract a value from JSON with a path like \"users[0].name\".",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "JSON text."
+      },
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Dot/bracket path."
+      }
+     ],
+     "call": "json_query(text=\"…\", path=\"…\")"
+    },
+    {
+     "name": "flatten_json",
+     "description": "Flatten nested JSON into \"a.b[0].c = value\" lines.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "JSON text."
+      }
+     ],
+     "call": "flatten_json(text=\"…\")"
+    },
+    {
+     "name": "compare_json",
+     "description": "List keys that were added, removed or changed between two JSON documents.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "first",
+       "type": "string",
+       "required": true,
+       "description": "Original JSON."
+      },
+      {
+       "name": "second",
+       "type": "string",
+       "required": true,
+       "description": "New JSON."
+      }
+     ],
+     "call": "compare_json(first=\"…\", second=\"…\")"
+    },
+    {
+     "name": "csv_preview",
+     "description": "Show the columns and first rows of a CSV file in the workspace.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative CSV path."
+      },
+      {
+       "name": "rows",
+       "type": "integer",
+       "required": false,
+       "description": "Rows to show."
+      }
+     ],
+     "call": "csv_preview(path=\"…\")"
+    },
+    {
+     "name": "csv_column_stats",
+     "description": "Statistics for one numeric CSV column (or value counts if it is text).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative CSV path."
+      },
+      {
+       "name": "column",
+       "type": "string",
+       "required": true,
+       "description": "Column name."
+      }
+     ],
+     "call": "csv_column_stats(path=\"…\", column=\"…\")"
+    },
+    {
+     "name": "csv_to_json",
+     "description": "Convert a CSV file to a JSON array of objects.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative CSV path."
+      },
+      {
+       "name": "output",
+       "type": "string",
+       "required": true,
+       "description": "Relative path of the JSON to create."
+      }
+     ],
+     "call": "csv_to_json(path=\"…\", output=\"…\")"
+    },
+    {
+     "name": "json_to_csv",
+     "description": "Convert a JSON array of objects to CSV.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative JSON path."
+      },
+      {
+       "name": "output",
+       "type": "string",
+       "required": true,
+       "description": "Relative path of the CSV to create."
+      }
+     ],
+     "call": "json_to_csv(path=\"…\", output=\"…\")"
+    },
+    {
+     "name": "toml_to_json",
+     "description": "Convert TOML text to JSON.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "TOML text."
+      }
+     ],
+     "call": "toml_to_json(text=\"…\")"
+    },
+    {
+     "name": "sort_json_keys",
+     "description": "Recursively sort JSON object keys (stable diffs, tidy configs).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "JSON text."
+      }
+     ],
+     "call": "sort_json_keys(text=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "file_ops",
+   "title": "Gestión de archivos",
+   "summary": "Copia, mueve, busca y comprime archivos.",
+   "ask": "Busca los archivos más grandes de mi carpeta de trabajo",
+   "tools": [
+    {
+     "name": "copy_file",
+     "description": "Copy a file or folder inside the workspace.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "source",
+       "type": "string",
+       "required": true,
+       "description": "Relative source path."
+      },
+      {
+       "name": "destination",
+       "type": "string",
+       "required": true,
+       "description": "Relative destination path."
+      }
+     ],
+     "call": "copy_file(source=\"…\", destination=\"…\")"
+    },
+    {
+     "name": "move_file",
+     "description": "Move or rename a file or folder inside the workspace.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "source",
+       "type": "string",
+       "required": true,
+       "description": "Relative source path."
+      },
+      {
+       "name": "destination",
+       "type": "string",
+       "required": true,
+       "description": "Relative destination path."
+      }
+     ],
+     "call": "move_file(source=\"…\", destination=\"…\")"
+    },
+    {
+     "name": "delete_file",
+     "description": "Move a workspace file or folder to the recoverable .trash folder (asks first).",
+     "risk": "confirm",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path."
+      }
+     ],
+     "call": "delete_file(path=\"…\")"
+    },
+    {
+     "name": "make_folder",
+     "description": "Create a folder (and parents) in the workspace.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative folder path."
+      }
+     ],
+     "call": "make_folder(path=\"…\")"
+    },
+    {
+     "name": "file_info",
+     "description": "Size, type and modification date of a workspace file or folder.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path."
+      }
+     ],
+     "call": "file_info(path=\"…\")"
+    },
+    {
+     "name": "find_files",
+     "description": "Find workspace files by name pattern, e.g. \"*.py\" or \"*report*\".",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "pattern",
+       "type": "string",
+       "required": false,
+       "description": "Glob pattern matched against file names."
+      },
+      {
+       "name": "folder",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder to search."
+      }
+     ],
+     "call": "find_files()"
+    },
+    {
+     "name": "search_in_files",
+     "description": "Search for text inside workspace files (like grep), showing file:line.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Text to find (case-insensitive)."
+      },
+      {
+       "name": "folder",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      },
+      {
+       "name": "pattern",
+       "type": "string",
+       "required": false,
+       "description": "Only files matching this glob."
+      }
+     ],
+     "call": "search_in_files(text=\"…\")"
+    },
+    {
+     "name": "file_tree",
+     "description": "Draw a folder as a tree.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      },
+      {
+       "name": "depth",
+       "type": "integer",
+       "required": false,
+       "description": "Maximum depth."
+      }
+     ],
+     "call": "file_tree()"
+    },
+    {
+     "name": "zip_folder",
+     "description": "Compress a workspace folder into a .zip.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": true,
+       "description": "Relative folder."
+      },
+      {
+       "name": "output",
+       "type": "string",
+       "required": false,
+       "description": "Relative zip path (default: <folder>.zip)."
+      }
+     ],
+     "call": "zip_folder(folder=\"…\")"
+    },
+    {
+     "name": "unzip",
+     "description": "Extract a .zip inside the workspace (rejects entries that would escape it).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative zip path."
+      },
+      {
+       "name": "destination",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder (default: next to the zip)."
+      }
+     ],
+     "call": "unzip(path=\"…\")"
+    },
+    {
+     "name": "count_lines_of_code",
+     "description": "Count files and lines of code per language in a workspace folder.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      }
+     ],
+     "call": "count_lines_of_code()"
+    },
+    {
+     "name": "find_duplicates",
+     "description": "Find duplicate files (same content) in a workspace folder.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      }
+     ],
+     "call": "find_duplicates()"
+    },
+    {
+     "name": "largest_files",
+     "description": "List the biggest files in a workspace folder.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      },
+      {
+       "name": "top",
+       "type": "integer",
+       "required": false,
+       "description": "How many."
+      }
+     ],
+     "call": "largest_files()"
+    },
+    {
+     "name": "append_to_file",
+     "description": "Append text to the end of a workspace file (creates it if needed).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path."
+      },
+      {
+       "name": "content",
+       "type": "string",
+       "required": true,
+       "description": "Text to add."
+      }
+     ],
+     "call": "append_to_file(path=\"…\", content=\"…\")"
+    },
+    {
+     "name": "replace_in_file",
+     "description": "Replace an exact snippet in a workspace file (it must appear exactly once).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path."
+      },
+      {
+       "name": "old",
+       "type": "string",
+       "required": true,
+       "description": "Exact text to replace."
+      },
+      {
+       "name": "new",
+       "type": "string",
+       "required": true,
+       "description": "Replacement text."
+      }
+     ],
+     "call": "replace_in_file(path=\"…\", old=\"…\", new=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "dev_tools",
+   "title": "Desarrollo y git",
+   "summary": "Estado de git, diffs, commits y utilidades de programador.",
+   "ask": "¿Qué cambios tengo sin guardar en git?",
+   "tools": [
+    {
+     "name": "git_status",
+     "description": "Show branch and changed files of a git repository in the workspace.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "repo",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder of the repository."
+      }
+     ],
+     "call": "git_status()"
+    },
+    {
+     "name": "git_init",
+     "description": "Initialise a git repository in a workspace folder (adds a .gitignore if missing).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "repo",
+       "type": "string",
+       "required": true,
+       "description": "Relative folder."
+      }
+     ],
+     "call": "git_init(repo=\"…\")"
+    },
+    {
+     "name": "git_commit",
+     "description": "Stage every change and commit it (asks the user first).",
+     "risk": "confirm",
+     "params": [
+      {
+       "name": "repo",
+       "type": "string",
+       "required": true,
+       "description": "Relative folder of the repository."
+      },
+      {
+       "name": "message",
+       "type": "string",
+       "required": true,
+       "description": "Commit message."
+      }
+     ],
+     "call": "git_commit(repo=\"…\", message=\"…\")"
+    },
+    {
+     "name": "git_log",
+     "description": "Recent commits of a repository.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "repo",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      },
+      {
+       "name": "count",
+       "type": "integer",
+       "required": false,
+       "description": "Number of commits."
+      }
+     ],
+     "call": "git_log()"
+    },
+    {
+     "name": "git_diff",
+     "description": "Show uncommitted changes.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "repo",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      },
+      {
+       "name": "staged",
+       "type": "boolean",
+       "required": false,
+       "description": "Show staged changes instead."
+      }
+     ],
+     "call": "git_diff()"
+    },
+    {
+     "name": "git_branches",
+     "description": "List branches of a repository.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "repo",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      }
+     ],
+     "call": "git_branches()"
+    },
+    {
+     "name": "git_new_branch",
+     "description": "Create and switch to a new branch.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "repo",
+       "type": "string",
+       "required": true,
+       "description": "Relative folder."
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "required": true,
+       "description": "Branch name."
+      }
+     ],
+     "call": "git_new_branch(repo=\"…\", name=\"…\")"
+    },
+    {
+     "name": "create_venv",
+     "description": "Create a Python virtual environment (.venv) in a project folder (asks first).",
+     "risk": "confirm",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": true,
+       "description": "Relative project folder."
+      }
+     ],
+     "call": "create_venv(folder=\"…\")"
+    },
+    {
+     "name": "pip_list",
+     "description": "List installed Python packages in Vision's environment.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "filter",
+       "type": "string",
+       "required": false,
+       "description": "Only packages containing this text."
+      }
+     ],
+     "call": "pip_list()"
+    },
+    {
+     "name": "python_outline",
+     "description": "Outline of a Python file: classes, functions, their arguments and docstrings.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative .py path."
+      }
+     ],
+     "call": "python_outline(path=\"…\")"
+    },
+    {
+     "name": "run_tests",
+     "description": "Run a project's pytest suite (asks first, installs pytest with permission).",
+     "risk": "confirm",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": false,
+       "description": "Relative project folder."
+      }
+     ],
+     "call": "run_tests()"
+    },
+    {
+     "name": "create_gitignore",
+     "description": "Write a sensible .gitignore for a project.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": true,
+       "description": "Relative project folder."
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "required": false,
+       "description": "Project type."
+      }
+     ],
+     "call": "create_gitignore(folder=\"…\")"
+    },
+    {
+     "name": "scaffold_python_project",
+     "description": "Create a professional Python project skeleton: src layout, tests, pyproject, README, .gitignore and MIT license.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "required": true,
+       "description": "Project name."
+      },
+      {
+       "name": "description",
+       "type": "string",
+       "required": false,
+       "description": "One-line description."
+      }
+     ],
+     "call": "scaffold_python_project(name=\"…\")"
+    },
+    {
+     "name": "find_todos",
+     "description": "Find TODO / FIXME / HACK comments in a project.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      }
+     ],
+     "call": "find_todos()"
+    },
+    {
+     "name": "generate_requirements",
+     "description": "Write requirements.txt from the third-party imports used in a project.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": true,
+       "description": "Relative project folder."
+      }
+     ],
+     "call": "generate_requirements(folder=\"…\")"
+    },
+    {
+     "name": "add_license",
+     "description": "Add an MIT LICENSE file to a project.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "folder",
+       "type": "string",
+       "required": true,
+       "description": "Relative project folder."
+      },
+      {
+       "name": "owner",
+       "type": "string",
+       "required": false,
+       "description": "Copyright holder (defaults to the user's name)."
+      }
+     ],
+     "call": "add_license(folder=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "net_tools",
+   "title": "Red",
+   "summary": "Revisa conexiones, DNS y direcciones.",
+   "ask": "¿Tengo internet? Revisa google.com",
+   "tools": [
+    {
+     "name": "check_website",
+     "description": "Check whether a website is up: status code, response time, final URL.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "url",
+       "type": "string",
+       "required": true,
+       "description": "http(s) URL."
+      }
+     ],
+     "call": "check_website(url=\"…\")"
+    },
+    {
+     "name": "ping_host",
+     "description": "Ping a host to test connectivity and latency.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "host",
+       "type": "string",
+       "required": true,
+       "description": "Host name or IP."
+      },
+      {
+       "name": "count",
+       "type": "integer",
+       "required": false,
+       "description": "Number of pings (1-10)."
+      }
+     ],
+     "call": "ping_host(host=\"…\")"
+    },
+    {
+     "name": "dns_lookup",
+     "description": "Resolve a host name to its IP addresses.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "host",
+       "type": "string",
+       "required": true,
+       "description": "Domain, e.g. \"github.com\"."
+      }
+     ],
+     "call": "dns_lookup(host=\"…\")"
+    },
+    {
+     "name": "local_ip",
+     "description": "This computer's local network IP address and host name.",
+     "risk": "safe",
+     "params": [],
+     "call": "local_ip()"
+    },
+    {
+     "name": "public_ip",
+     "description": "This connection's public IP address (asks api.ipify.org).",
+     "risk": "safe",
+     "params": [],
+     "call": "public_ip()"
+    },
+    {
+     "name": "port_check",
+     "description": "Check whether a TCP port is open (e.g. is my local server running?).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "host",
+       "type": "string",
+       "required": true,
+       "description": "Host name or IP."
+      },
+      {
+       "name": "port",
+       "type": "integer",
+       "required": true,
+       "description": "TCP port."
+      }
+     ],
+     "call": "port_check(host=\"…\", port=10)"
+    },
+    {
+     "name": "parse_url",
+     "description": "Split a URL into scheme, host, path and query parameters.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "url",
+       "type": "string",
+       "required": true,
+       "description": "The URL."
+      }
+     ],
+     "call": "parse_url(url=\"…\")"
+    },
+    {
+     "name": "download_file",
+     "description": "Download a file into the workspace (asks first, 200 MB limit).",
+     "risk": "confirm",
+     "params": [
+      {
+       "name": "url",
+       "type": "string",
+       "required": true,
+       "description": "http(s) URL."
+      },
+      {
+       "name": "filename",
+       "type": "string",
+       "required": false,
+       "description": "Name to save as (defaults to the URL's file name)."
+      }
+     ],
+     "call": "download_file(url=\"…\")"
+    },
+    {
+     "name": "ssl_certificate",
+     "description": "Check a website's TLS certificate issuer and expiry date.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "host",
+       "type": "string",
+       "required": true,
+       "description": "Domain, e.g. \"example.com\"."
+      }
+     ],
+     "call": "ssl_certificate(host=\"…\")"
+    },
+    {
+     "name": "http_headers",
+     "description": "Fetch the HTTP response headers of a URL.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "url",
+       "type": "string",
+       "required": true,
+       "description": "http(s) URL."
+      }
+     ],
+     "call": "http_headers(url=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "sys_tools",
+   "title": "Monitor del sistema",
+   "summary": "CPU, RAM, disco, batería y procesos.",
+   "ask": "¿Cuánta RAM y disco estoy usando?",
+   "tools": [
+    {
+     "name": "top_processes",
+     "description": "List the processes using the most memory or CPU.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "sort_by",
+       "type": "string",
+       "required": false,
+       "description": "\"memory\" or \"cpu\"."
+      },
+      {
+       "name": "count",
+       "type": "integer",
+       "required": false,
+       "description": "How many."
+      }
+     ],
+     "call": "top_processes()"
+    },
+    {
+     "name": "kill_process",
+     "description": "Terminate a process by PID (requires typed confirmation).",
+     "risk": "danger",
+     "params": [
+      {
+       "name": "pid",
+       "type": "integer",
+       "required": true,
+       "description": "Process id."
+      }
+     ],
+     "call": "kill_process(pid=10)"
+    },
+    {
+     "name": "cpu_info",
+     "description": "CPU model, cores and current load.",
+     "risk": "safe",
+     "params": [],
+     "call": "cpu_info()"
+    },
+    {
+     "name": "memory_info",
+     "description": "RAM and swap usage.",
+     "risk": "safe",
+     "params": [],
+     "call": "memory_info()"
+    },
+    {
+     "name": "disk_usage",
+     "description": "Free and used space of a drive (defaults to the home drive).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": false,
+       "description": "Any path on the drive, e.g. \"C:\\\\\" or \"/\"."
+      }
+     ],
+     "call": "disk_usage()"
+    },
+    {
+     "name": "battery_status",
+     "description": "Battery level, charging state and estimated time left.",
+     "risk": "safe",
+     "params": [],
+     "call": "battery_status()"
+    },
+    {
+     "name": "uptime",
+     "description": "How long the computer has been on.",
+     "risk": "safe",
+     "params": [],
+     "call": "uptime()"
+    },
+    {
+     "name": "get_env_var",
+     "description": "Read an environment variable (secret-looking values are masked).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "required": true,
+       "description": "Variable name, e.g. \"PATH\"."
+      }
+     ],
+     "call": "get_env_var(name=\"…\")"
+    },
+    {
+     "name": "python_info",
+     "description": "Python version, executable and platform Vision runs on.",
+     "risk": "safe",
+     "params": [],
+     "call": "python_info()"
+    },
+    {
+     "name": "open_folder",
+     "description": "Open a workspace folder in the system file manager.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": false,
+       "description": "Relative folder."
+      }
+     ],
+     "call": "open_folder()"
+    },
+    {
+     "name": "clipboard_read",
+     "description": "Read the text currently in the clipboard.",
+     "risk": "safe",
+     "params": [],
+     "call": "clipboard_read()"
+    },
+    {
+     "name": "clipboard_write",
+     "description": "Copy text to the clipboard.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Text to copy."
+      }
+     ],
+     "call": "clipboard_write(text=\"…\")"
+    },
+    {
+     "name": "notify",
+     "description": "Show a desktop notification.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "title",
+       "type": "string",
+       "required": true,
+       "description": "Notification title."
+      },
+      {
+       "name": "message",
+       "type": "string",
+       "required": true,
+       "description": "Body text."
+      }
+     ],
+     "call": "notify(title=\"…\", message=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "productivity",
+   "title": "Productividad",
+   "summary": "Notas, tareas, temporizadores y listas.",
+   "ask": "Agrega «estudiar inglés» a mis tareas de hoy",
+   "tools": [
+    {
+     "name": "task_add",
+     "description": "Add a task to the to-do list.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "title",
+       "type": "string",
+       "required": true,
+       "description": "What to do."
+      },
+      {
+       "name": "due",
+       "type": "string",
+       "required": false,
+       "description": "Optional due date YYYY-MM-DD."
+      },
+      {
+       "name": "priority",
+       "type": "integer",
+       "required": false,
+       "description": "1 high, 2 normal, 3 low."
+      }
+     ],
+     "call": "task_add(title=\"…\")"
+    },
+    {
+     "name": "task_list",
+     "description": "Show the to-do list, highest priority and earliest due first.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "include_done",
+       "type": "boolean",
+       "required": false,
+       "description": "Also show completed tasks."
+      }
+     ],
+     "call": "task_list()"
+    },
+    {
+     "name": "task_done",
+     "description": "Mark a task as completed.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "task_id",
+       "type": "integer",
+       "required": true,
+       "description": "Task number."
+      }
+     ],
+     "call": "task_done(task_id=10)"
+    },
+    {
+     "name": "task_remove",
+     "description": "Delete a task.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "task_id",
+       "type": "integer",
+       "required": true,
+       "description": "Task number."
+      }
+     ],
+     "call": "task_remove(task_id=10)"
+    },
+    {
+     "name": "note_save",
+     "description": "Save a note.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "title",
+       "type": "string",
+       "required": true,
+       "description": "Note title."
+      },
+      {
+       "name": "body",
+       "type": "string",
+       "required": true,
+       "description": "Note text."
+      },
+      {
+       "name": "tags",
+       "type": "array",
+       "required": false,
+       "description": "Optional tags."
+      }
+     ],
+     "call": "note_save(title=\"…\", body=\"…\")"
+    },
+    {
+     "name": "note_search",
+     "description": "Search notes by words in the title, body or tags (empty = latest notes).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "query",
+       "type": "string",
+       "required": false,
+       "description": "Words to find."
+      }
+     ],
+     "call": "note_search()"
+    },
+    {
+     "name": "list_add",
+     "description": "Add items to a named list (shopping, movies, ideas...).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "list_name",
+       "type": "string",
+       "required": true,
+       "description": "e.g. \"compras\"."
+      },
+      {
+       "name": "items",
+       "type": "array",
+       "required": true,
+       "description": "Items to add."
+      }
+     ],
+     "call": "list_add(list_name=\"…\", items=[…])"
+    },
+    {
+     "name": "list_show",
+     "description": "Show a named list, or all list names.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "list_name",
+       "type": "string",
+       "required": false,
+       "description": "List to show (empty = all lists)."
+      }
+     ],
+     "call": "list_show()"
+    },
+    {
+     "name": "list_remove",
+     "description": "Remove an item from a named list.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "list_name",
+       "type": "string",
+       "required": true,
+       "description": "The list."
+      },
+      {
+       "name": "item",
+       "type": "string",
+       "required": true,
+       "description": "Item to remove."
+      }
+     ],
+     "call": "list_remove(list_name=\"…\", item=\"…\")"
+    },
+    {
+     "name": "habit_log",
+     "description": "Mark a habit as done today and show the streak.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "habit",
+       "type": "string",
+       "required": true,
+       "description": "e.g. \"exercise\", \"read\"."
+      }
+     ],
+     "call": "habit_log(habit=\"…\")"
+    },
+    {
+     "name": "habit_report",
+     "description": "Current streak and total days for every habit.",
+     "risk": "safe",
+     "params": [],
+     "call": "habit_report()"
+    },
+    {
+     "name": "journal_entry",
+     "description": "Write a private journal entry.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "The entry."
+      },
+      {
+       "name": "mood",
+       "type": "integer",
+       "required": false,
+       "description": "Optional mood 1-5."
+      }
+     ],
+     "call": "journal_entry(text=\"…\")"
+    },
+    {
+     "name": "start_timer",
+     "description": "Start a countdown timer that alerts when it ends.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "minutes",
+       "type": "number",
+       "required": true,
+       "description": "Duration."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "required": false,
+       "description": "What the timer is for."
+      }
+     ],
+     "call": "start_timer(minutes=1.5)"
+    },
+    {
+     "name": "pomodoro",
+     "description": "Schedule a Pomodoro session (focus blocks with short breaks).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "cycles",
+       "type": "integer",
+       "required": false,
+       "description": "Number of focus blocks."
+      },
+      {
+       "name": "work_minutes",
+       "type": "integer",
+       "required": false,
+       "description": "Focus length."
+      },
+      {
+       "name": "break_minutes",
+       "type": "integer",
+       "required": false,
+       "description": "Break length."
+      }
+     ],
+     "call": "pomodoro()"
+    }
+   ]
+  },
+  {
+   "id": "knowledge",
+   "title": "Conocimiento en vivo",
+   "summary": "Clima, Wikipedia, tipos de cambio y más.",
+   "ask": "¿Cómo está el clima en San Salvador?",
+   "tools": [
+    {
+     "name": "weather",
+     "description": "Current weather and forecast for a city (Open-Meteo, no key needed).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "city",
+       "type": "string",
+       "required": true,
+       "description": "City name, e.g. \"San Salvador\"."
+      },
+      {
+       "name": "days",
+       "type": "integer",
+       "required": false,
+       "description": "Forecast days (1-7)."
+      }
+     ],
+     "call": "weather(city=\"…\")"
+    },
+    {
+     "name": "wikipedia_summary",
+     "description": "Short Wikipedia summary of a topic.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "topic",
+       "type": "string",
+       "required": true,
+       "description": "Article title or subject."
+      },
+      {
+       "name": "language",
+       "type": "string",
+       "required": false,
+       "description": "Wikipedia language code."
+      }
+     ],
+     "call": "wikipedia_summary(topic=\"…\")"
+    },
+    {
+     "name": "currency_convert",
+     "description": "Convert money using European Central Bank rates (frankfurter.app).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "amount",
+       "type": "number",
+       "required": true,
+       "description": "Amount."
+      },
+      {
+       "name": "from_currency",
+       "type": "string",
+       "required": true,
+       "description": "ISO code, e.g. \"USD\"."
+      },
+      {
+       "name": "to_currency",
+       "type": "string",
+       "required": true,
+       "description": "ISO code, e.g. \"EUR\"."
+      }
+     ],
+     "call": "currency_convert(amount=1.5, from_currency=\"…\", to_currency=\"…\")"
+    },
+    {
+     "name": "define_word",
+     "description": "Dictionary definition of a word (English by default).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "word",
+       "type": "string",
+       "required": true,
+       "description": "The word."
+      },
+      {
+       "name": "language",
+       "type": "string",
+       "required": false,
+       "description": "Language code supported by dictionaryapi.dev (en, es...)."
+      }
+     ],
+     "call": "define_word(word=\"…\")"
+    },
+    {
+     "name": "hacker_news_top",
+     "description": "Top stories on Hacker News right now (tech news).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "count",
+       "type": "integer",
+       "required": false,
+       "description": "Number of stories (1-20)."
+      }
+     ],
+     "call": "hacker_news_top()"
+    },
+    {
+     "name": "github_repo_info",
+     "description": "Stars, forks, language and description of a public GitHub repository.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "repo",
+       "type": "string",
+       "required": true,
+       "description": "\"owner/name\"."
+      }
+     ],
+     "call": "github_repo_info(repo=\"…\")"
+    },
+    {
+     "name": "country_info",
+     "description": "Capital, population, currency and languages of a country.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "country",
+       "type": "string",
+       "required": true,
+       "description": "Country name."
+      }
+     ],
+     "call": "country_info(country=\"…\")"
+    },
+    {
+     "name": "public_holidays",
+     "description": "Public holidays of a country (Nager.Date).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "country_code",
+       "type": "string",
+       "required": true,
+       "description": "ISO 2-letter code, e.g. \"SV\", \"MX\", \"ES\"."
+      },
+      {
+       "name": "year",
+       "type": "integer",
+       "required": false,
+       "description": "Year (default: current)."
+      }
+     ],
+     "call": "public_holidays(country_code=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "ai_tools",
+   "title": "Escritura y código con IA",
+   "summary": "Resume, traduce, explica y revisa código.",
+   "ask": "Resume este documento en 5 puntos",
+   "tools": [
+    {
+     "name": "translate",
+     "description": "Translate text into another language, keeping tone and formatting.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Text to translate."
+      },
+      {
+       "name": "target_language",
+       "type": "string",
+       "required": true,
+       "description": "e.g. \"English\", \"francés\"."
+      }
+     ],
+     "call": "translate(text=\"…\", target_language=\"…\")"
+    },
+    {
+     "name": "summarize",
+     "description": "Summarise a long text.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Text to summarise."
+      },
+      {
+       "name": "style",
+       "type": "string",
+       "required": false,
+       "description": "Output style."
+      }
+     ],
+     "call": "summarize(text=\"…\")"
+    },
+    {
+     "name": "summarize_file",
+     "description": "Summarise a text or code file from the workspace.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative path."
+      }
+     ],
+     "call": "summarize_file(path=\"…\")"
+    },
+    {
+     "name": "explain_code",
+     "description": "Explain what a piece of code does, step by step.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "code",
+       "type": "string",
+       "required": true,
+       "description": "Source code."
+      },
+      {
+       "name": "level",
+       "type": "string",
+       "required": false,
+       "description": "Audience: beginner, intermediate or expert."
+      }
+     ],
+     "call": "explain_code(code=\"…\")"
+    },
+    {
+     "name": "proofread",
+     "description": "Fix spelling, grammar and punctuation without changing the meaning.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Text to correct."
+      }
+     ],
+     "call": "proofread(text=\"…\")"
+    },
+    {
+     "name": "rewrite_tone",
+     "description": "Rewrite text in a different tone.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "required": true,
+       "description": "Original text."
+      },
+      {
+       "name": "tone",
+       "type": "string",
+       "required": true,
+       "description": "Desired tone."
+      }
+     ],
+     "call": "rewrite_tone(text=\"…\", tone=\"…\")"
+    },
+    {
+     "name": "brainstorm",
+     "description": "Generate a list of creative ideas about a topic.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "topic",
+       "type": "string",
+       "required": true,
+       "description": "What to brainstorm about."
+      },
+      {
+       "name": "count",
+       "type": "integer",
+       "required": false,
+       "description": "Number of ideas."
+      }
+     ],
+     "call": "brainstorm(topic=\"…\")"
+    },
+    {
+     "name": "write_commit_message",
+     "description": "Write a conventional commit message for the current uncommitted git changes.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "repo",
+       "type": "string",
+       "required": false,
+       "description": "Relative repository folder."
+      }
+     ],
+     "call": "write_commit_message()"
+    },
+    {
+     "name": "add_docstrings",
+     "description": "Return a version of a Python file with docstrings added to undocumented functions (does not modify the file; write it back with write_file if the user agrees).",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative .py path."
+      }
+     ],
+     "call": "add_docstrings(path=\"…\")"
+    }
+   ]
+  },
+  {
+   "id": "media_tools",
+   "title": "Imágenes y multimedia",
+   "summary": "Redimensiona, convierte e inspecciona imágenes.",
+   "ask": "Reduce esta foto a 800 píxeles de ancho",
+   "tools": [
+    {
+     "name": "image_info",
+     "description": "Dimensions, format, colour mode and size of an image.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative image path."
+      }
+     ],
+     "call": "image_info(path=\"…\")"
+    },
+    {
+     "name": "resize_image",
+     "description": "Resize an image to a width, keeping the aspect ratio.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative image path."
+      },
+      {
+       "name": "width",
+       "type": "integer",
+       "required": true,
+       "description": "New width in pixels."
+      },
+      {
+       "name": "output",
+       "type": "string",
+       "required": false,
+       "description": "Output path (default: <name>_<width>.<ext>)."
+      }
+     ],
+     "call": "resize_image(path=\"…\", width=10)"
+    },
+    {
+     "name": "convert_image",
+     "description": "Convert an image to another format.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative image path."
+      },
+      {
+       "name": "fmt",
+       "type": "string",
+       "required": true,
+       "description": "Target format."
+      }
+     ],
+     "call": "convert_image(path=\"…\", fmt=\"…\")"
+    },
+    {
+     "name": "grayscale_image",
+     "description": "Make a black-and-white copy of an image.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative image path."
+      }
+     ],
+     "call": "grayscale_image(path=\"…\")"
+    },
+    {
+     "name": "make_thumbnail",
+     "description": "Create a square-bounded thumbnail.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative image path."
+      },
+      {
+       "name": "size",
+       "type": "integer",
+       "required": false,
+       "description": "Maximum side in pixels."
+      }
+     ],
+     "call": "make_thumbnail(path=\"…\")"
+    },
+    {
+     "name": "image_palette",
+     "description": "Extract the dominant colours of an image as hex codes.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative image path."
+      },
+      {
+       "name": "colors",
+       "type": "integer",
+       "required": false,
+       "description": "How many colours."
+      }
+     ],
+     "call": "image_palette(path=\"…\")"
+    },
+    {
+     "name": "color_convert",
+     "description": "Convert a colour between HEX, RGB and HSL (\"#1e90ff\" or \"30,144,255\").",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "color",
+       "type": "string",
+       "required": true,
+       "description": "HEX or \"r,g,b\"."
+      }
+     ],
+     "call": "color_convert(color=\"…\")"
+    },
+    {
+     "name": "audio_info",
+     "description": "Duration, sample rate and channels of a WAV file.",
+     "risk": "safe",
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "required": true,
+       "description": "Relative .wav path."
+      }
+     ],
+     "call": "audio_info(path=\"…\")"
+    }
+   ]
+  }
+ ]
+}

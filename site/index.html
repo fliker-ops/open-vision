@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Vision · El asistente de IA que solo obedece tu voz</title>
+<meta name="description" content="Open Vision es un asistente de IA de código abierto: solo obedece tu voz, ve tu pantalla y te pide permiso antes de tocar tu computadora. 178 herramientas. Claude o 100 % local.">
+<meta property="og:title" content="Open Vision">
+<meta property="og:description" content="El asistente de IA que solo obedece tu voz, ve tu pantalla y te pide permiso. Gratis y de código abierto.">
+<meta property="og:image" content="assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050507; --bg2: #0b0c10; --line: rgba(255,255,255,.09); --line2: rgba(255,255,255,.16);
+  --txt: #eceef4; --dim: #9aa0ae; --dim2: #6c7180; --acc: #9fb6ff; --vio: #b49bff; --ok: #8fe3c4;
+  --warn: #ffd27a; --bad: #ff8a8a; --radius: 18px;
+  --silver: linear-gradient(180deg, #ffffff 0%, #d9dce4 45%, #8d92a0 100%);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--txt); font: 400 16px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+section { padding: 110px 0; position: relative; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--dim);
+  border: 1px solid var(--line2); border-radius: 999px; padding: 6px 14px; background: rgba(255,255,255,.03); }
+.eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 10px var(--acc); }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -.02em; }
+.silver { background: var(--silver); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.display { font-family: Anton, Impact, sans-serif; font-weight: 400; letter-spacing: .005em; text-transform: uppercase; line-height: .9; }
+.center { text-align: center; }
+.lead { color: var(--dim); font-size: 18px; max-width: 640px; }
+.center .lead { margin-left: auto; margin-right: auto; }
+.sec-head { margin-bottom: 54px; }
+.sec-head h2 { font-size: clamp(34px, 4.4vw, 52px); margin: 18px 0 14px; }
+
+/* glass */
+.glass { position: relative; border: 1px solid var(--line); border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.015)); box-shadow: 0 30px 60px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06); }
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(600px 160px at 20% 0%, rgba(255,255,255,.07), transparent 60%); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px; font-weight: 500; font-size: 14.5px; letter-spacing: .02em;
+  transition: transform .2s, box-shadow .2s, background .2s; cursor: pointer; border: 1px solid transparent; }
+.btn:hover { transform: translateY(-1px); }
+.btn-light { background: linear-gradient(180deg, #fff, #cfd3dc); color: #0a0b0e; box-shadow: 0 10px 30px -10px rgba(255,255,255,.35); }
+.btn-ghost { border-color: var(--line2); color: var(--txt); background: rgba(255,255,255,.03); }
+.btn-ghost:hover { background: rgba(255,255,255,.07); }
+.btn svg { width: 16px; height: 16px; }
+
+/* nav */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .3s, border-color .3s; border-bottom: 1px solid transparent; }
+nav.scrolled { background: rgba(5,5,7,.78); backdrop-filter: blur(14px); border-color: var(--line); }
+nav .wrap { display: flex; align-items: center; height: 72px; gap: 30px; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; letter-spacing: .32em; font-size: 13px; }
+.brand img { width: 30px; height: 30px; border-radius: 50%; }
+.navlinks { display: flex; gap: 26px; margin-left: auto; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.navlinks a:hover { color: var(--txt); }
+nav .btn { padding: 9px 18px; font-size: 13px; }
+@media (max-width: 960px) { .navlinks { display: none; } nav .btn { margin-left: auto; } }
+
+/* hero */
+.hero { min-height: 100vh; padding: 130px 0 60px; overflow: hidden; display: flex; align-items: center; }
+.hero-bg { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(1100px 520px at 50% 115%, rgba(150,170,255,.10), transparent 60%),
+    repeating-radial-gradient(ellipse 140% 70% at 50% 120%, rgba(255,255,255,.055) 0 1px, transparent 1px 22px),
+    radial-gradient(900px 500px at 50% 40%, rgba(80,90,150,.14), transparent 70%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 35%, #000 80%, transparent); }
+.hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 30px; width: 100%; }
+.hero h1 { font-size: clamp(76px, 11vw, 168px); margin: 22px 0 18px; }
+.hero h1 span { display: block; }
+.hero p.lead { font-size: 19px; color: #c7cbd6; }
+.hero .ctas { display: flex; gap: 14px; margin-top: 34px; flex-wrap: wrap; }
+.hero .meta { margin-top: 26px; color: var(--dim2); font-size: 13px; letter-spacing: .06em; }
+.hero .meta code { color: var(--dim); }
+.core-wrap { position: relative; aspect-ratio: 1; width: 100%; max-width: 620px; margin-left: auto; }
+.core-wrap iframe { position: absolute; inset: -8%; width: 116%; height: 116%; border: 0; background: transparent; }
+.core-ring { position: absolute; inset: 4%; border-radius: 50%; border: 1px solid rgba(255,255,255,.07); }
+.core-ring.r2 { inset: -4%; border-color: rgba(255,255,255,.04); }
+.core-tag { position: absolute; right: 2%; bottom: 8%; text-align: right; font-size: 11px; letter-spacing: .24em; color: var(--dim2); text-transform: uppercase; }
+.core-tag b { display: block; font-family: Anton, sans-serif; font-weight: 400; font-size: 30px; letter-spacing: .02em; color: #d9dce4; }
+@media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } .core-wrap { margin: 0 auto; max-width: 440px; order: -1; } .hero { padding-top: 100px; } }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: 34px 10px; margin-top: -10px; }
+.stat { text-align: center; padding: 0 10px; border-left: 1px solid var(--line); }
+.stat:first-child { border-left: 0; }
+.stat svg { width: 22px; height: 22px; color: var(--dim); }
+.stat b { display: block; font-size: 50px; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin: 8px 0 4px; }
+.stat span { font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim2); }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); row-gap: 30px; } .stat:nth-child(3) { border-left: 0; } }
+.works { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px 46px; margin-top: 46px; color: var(--dim2); font-weight: 600; letter-spacing: .06em; font-size: 15px; }
+.works span { opacity: .8; }
+
+/* feature cards */
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 960px) { .grid3, .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid3, .grid4, .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.card { padding: 26px; }
+.card .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; border: 1px solid var(--line2);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); margin-bottom: 18px; }
+.card .ic svg { width: 22px; height: 22px; color: #e6e8ee; }
+.card h3 { font-size: 18px; margin-bottom: 8px; }
+.card p { margin: 0; color: var(--dim); font-size: 14.5px; }
+.num { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--dim2); letter-spacing: .1em; }
+
+/* interface */
+.shot { padding: 10px; display: flex; align-items: center; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.states { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 26px; }
+.state-btn { border: 1px solid var(--line2); background: rgba(255,255,255,.03); color: var(--dim); border-radius: 999px; padding: 8px 16px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; }
+.state-btn i { width: 8px; height: 8px; border-radius: 50%; }
+.state-btn.on, .state-btn:hover { color: var(--txt); border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.07); }
+.mini-core { position: relative; aspect-ratio: 1; width: 100%; max-width: 420px; margin: 0 auto; }
+.mini-core iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ui-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: stretch; }
+@media (max-width: 960px) { .ui-grid { grid-template-columns: 1fr; } }
+
+/* steps */
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); padding: 26px 10px; }
+.step { padding: 0 20px; border-left: 1px solid var(--line); position: relative; }
+.step:first-child { border-left: 0; }
+.step h4 { margin: 6px 0 6px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+.step p { margin: 0 0 14px; font-size: 13.5px; color: var(--dim); }
+.step svg { width: 26px; height: 26px; color: var(--dim); }
+@media (max-width: 960px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 26px; } .step:nth-child(odd) { border-left: 0; } }
+
+/* download */
+.dl { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.dl h3 { font-size: 19px; }
+.dl p { margin: 0; color: var(--dim); font-size: 14.5px; }
+.dl .btn { align-self: flex-start; margin-top: auto; }
+.cmd { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; background: #08090c; padding: 12px 12px 12px 16px; font-size: 13.5px; overflow: hidden; }
+.cmd code { flex: 1; min-width: 0; white-space: nowrap; overflow-x: auto; color: #dfe3ee; scrollbar-width: none; }
+.cmd code::-webkit-scrollbar { display: none; }
+.cmd code .p { color: var(--dim2); user-select: none; }
+.copy { flex: none; border: 1px solid var(--line2); background: rgba(255,255,255,.04); color: var(--dim); border-radius: 8px; padding: 5px 10px; font: 500 12px Inter, sans-serif; cursor: pointer; }
+.copy:hover { color: var(--txt); }
+.copy.done { color: var(--ok); border-color: rgba(143,227,196,.4); }
+
+/* tabs & guide */
+.tabs { display: inline-flex; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.02); margin-bottom: 26px; flex-wrap: wrap; }
+@media (max-width: 620px) { .tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .tabs .tab { white-space: nowrap; flex: none; } }
+.tab { border: 0; background: transparent; color: var(--dim); padding: 9px 18px; border-radius: 999px; font: 500 14px Inter, sans-serif; cursor: pointer; }
+.tab.on { background: linear-gradient(180deg, #fff, #cfd3dc); color: #0a0b0e; }
+.panel { display: none; } .panel.on { display: block; }
+.guide { padding: 34px; }
+.guide ol { list-style: none; padding: 0; margin: 0; counter-reset: g; }
+.guide li { counter-increment: g; position: relative; padding: 0 0 30px 62px; }
+.guide li:last-child { padding-bottom: 0; }
+.guide li::before { content: counter(g, decimal-leading-zero); position: absolute; left: 0; top: -2px; font: 500 13px "JetBrains Mono", monospace; color: var(--dim);
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; background: rgba(255,255,255,.03); }
+.guide li::after { content: ""; position: absolute; left: 20px; top: 44px; bottom: 6px; width: 1px; background: var(--line); }
+.guide li:last-child::after { display: none; }
+.guide h4 { margin: 6px 0 6px; font-size: 17px; font-weight: 600; }
+.guide p { margin: 0 0 12px; color: var(--dim); font-size: 14.5px; }
+.guide .cmd { margin: 8px 0; }
+.note { font-size: 13.5px; color: var(--dim); border-left: 2px solid var(--acc); padding: 4px 0 4px 14px; margin-top: 10px; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 15px 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim2); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { color: var(--dim); width: 30%; }
+td code { font-size: 13px; color: #dfe3ee; background: rgba(255,255,255,.05); padding: 2px 7px; border-radius: 6px; }
+.tbl { overflow-x: auto; }
+
+/* tools */
+.tool-bar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.search { flex: 1; min-width: 240px; display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(255,255,255,.03); }
+.search svg { width: 18px; height: 18px; color: var(--dim); }
+.search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--txt); font: 400 15px Inter, sans-serif; }
+.legend { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 16px; font-size: 13px; color: var(--dim); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.dot.safe { background: var(--ok); } .dot.confirm { background: var(--warn); } .dot.danger { background: var(--bad); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 26px; }
+.chip { border: 1px solid var(--line); background: rgba(255,255,255,.02); color: var(--dim); border-radius: 999px; padding: 7px 14px; font: 500 12.5px Inter, sans-serif; cursor: pointer; }
+.chip.on, .chip:hover { color: var(--txt); border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.07); }
+.chip small { color: var(--dim2); margin-left: 4px; }
+.kit { margin-bottom: 18px; overflow: hidden; }
+.kit-head { padding: 22px 26px; display: flex; gap: 18px; align-items: center; cursor: pointer; }
+.kit-head h3 { font-size: 18px; }
+.kit-head p { margin: 2px 0 0; color: var(--dim); font-size: 14px; }
+.kit-head .count { margin-left: auto; font: 500 12px "JetBrains Mono", monospace; color: var(--dim); border: 1px solid var(--line2); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.kit-head .chev { width: 18px; height: 18px; color: var(--dim); transition: transform .25s; flex: none; }
+.kit.open .chev { transform: rotate(180deg); }
+.kit-body { display: none; border-top: 1px solid var(--line); }
+.kit.open .kit-body { display: block; }
+.kit-ask { padding: 16px 26px; color: var(--dim); font-size: 14px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.015); }
+.kit-ask b { color: var(--txt); font-weight: 500; }
+.tool { border-bottom: 1px solid var(--line); }
+.tool:last-child { border-bottom: 0; }
+.tool-row { display: flex; gap: 14px; align-items: baseline; padding: 15px 26px; cursor: pointer; }
+.tool-row:hover { background: rgba(255,255,255,.02); }
+.tool-row code { font-size: 14px; color: #e8ebf3; min-width: 220px; }
+.tool-row span.d { color: var(--dim); font-size: 14px; flex: 1; }
+.tool-detail { display: none; padding: 4px 26px 22px 26px; }
+.tool.open .tool-detail { display: block; }
+.tool-detail .k { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim2); margin: 14px 0 8px; }
+.params { display: grid; gap: 6px; }
+.param { display: grid; grid-template-columns: 200px 90px 1fr; gap: 12px; font-size: 13.5px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.025); }
+.param code { color: #e8ebf3; } .param .t { color: var(--acc); font-family: "JetBrains Mono", monospace; font-size: 12px; } .param .x { color: var(--dim); }
+.param .req { color: var(--warn); font-size: 11px; margin-left: 6px; }
+@media (max-width: 760px) { .tool-row { flex-direction: column; gap: 4px; } .tool-row code { min-width: 0; } .param { grid-template-columns: 1fr; gap: 2px; } }
+.risk-txt { font-size: 13.5px; color: var(--dim); }
+.empty { color: var(--dim); text-align: center; padding: 30px; display: none; }
+
+/* cta */
+.cta { display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: center; padding: 46px; overflow: hidden; }
+.cta h2 { font-size: clamp(44px, 6vw, 78px); }
+.cta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.08) 35%, transparent 50%); }
+@media (max-width: 860px) { .cta { grid-template-columns: 1fr; } }
+footer { border-top: 1px solid var(--line); padding: 34px 0 46px; color: var(--dim2); font-size: 13px; }
+footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+footer nav { position: static; } footer a:hover { color: var(--txt); }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 0V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 0"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+  </defs>
+</svg>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/mark.png" alt="">OPEN VISION</a>
+    <div class="navlinks">
+      <a href="#que-es">Qué es</a><a href="#descargar">Descargar</a><a href="#guia">Guía</a>
+      <a href="#cerebros">Cerebros</a><a href="#specs">Especificaciones</a><a href="#herramientas">Herramientas</a>
+    </div>
+    <a class="btn btn-ghost" href="https://github.com/fliker-ops/open-vision" target="_blank" rel="noopener"><svg><use href="#i-git"/></svg>GitHub</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><i></i>Gratis · Código abierto · v<span id="ver">0.1.0</span></span>
+      <h1 class="display silver"><span>Open</span><span>Vision</span></h1>
+      <p class="lead">El asistente de IA que solo obedece tu voz, ve tu pantalla y te pide permiso antes de tocar tu computadora.</p>
+      <div class="ctas">
+        <a class="btn btn-light" href="#descargar"><svg><use href="#i-down"/></svg>Descargar</a>
+        <a class="btn btn-ghost" href="#guia">Guía de instalación <svg><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="meta"><code>pip install open-vision-ai</code> &nbsp;·&nbsp; Windows, macOS y Linux</div>
+    </div>
+    <div class="core-wrap">
+      <div class="core-ring r2"></div><div class="core-ring"></div>
+      <iframe id="core" src="nucleo.html?mini=1&transparent=1&static=1" title="El núcleo de Open Vision" loading="eager"></iframe>
+      <div class="core-tag">Hecho en<b>El Salvador</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats glass reveal">
+    <div class="stat"><svg><use href="#i-tool"/></svg><b class="silver" data-count="178">178</b><span>Herramientas</span></div>
+    <div class="stat"><svg><use href="#i-grid"/></svg><b class="silver" data-count="20">20</b><span>Kits</span></div>
+    <div class="stat"><svg><use href="#i-globe"/></svg><b class="silver" data-count="3">3</b><span>Sistemas</span></div>
+    <div class="stat"><svg><use href="#i-brain"/></svg><b class="silver" data-count="4">4</b><span>Cerebros</span></div>
+  </div>
+  <div class="works reveal"><span>Claude</span><span>Claude Code</span><span>Ollama</span><span>MCP</span><span>Python</span><span>Windows</span><span>macOS</span><span>Linux</span></div>
+</div>
+
+<section id="que-es">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow"><i></i>Introducción</span>
+      <h2 class="silver">¿Qué es Open Vision?</h2>
+      <p class="lead">Un asistente personal que vive en tu computadora. Le hablas o le escribes, y él usa herramientas reales para ayudarte, siempre bajo tus reglas.</p>
+    </div>
+    <div class="grid3">
+      <div class="card glass reveal"><div class="ic"><svg><use href="#i-mic"/></svg></div><h3>Candado de voz</h3><p>Primero verifica quién habla y después transcribe. Si no eres tú, no te hace caso ni manda tu voz a ningún lado.</p></div>
+      <div class="card glass reveal"><div class="ic"><svg><use href="#i-eye"/></svg></div><h3>Ve tu pantalla</h3><p>Pregúntale por el error que tienes enfrente y lo lee. Solo mira cuando tú se lo pides.</p></div>
+      <div class="card glass reveal"><div class="ic"><svg><use href="#i-lock"/></svg></div><h3>Te pide permiso</h3><p>Instalar o ejecutar algo siempre pasa por ti, y todo queda en un registro que puedes revisar.</p></div>
+      <div class="card glass reveal"><div class="ic"><svg><use href="#i-tool"/></svg></div><h3>178 herramientas</h3><p>Archivos, git, datos, sistema, notas, clima… las carga solo cuando las necesita.</p></div>
+      <div class="card glass reveal"><div class="ic"><svg><use href="#i-term"/></svg></div><h3>Escríbele si prefieres</h3><p><code>vision app</code> abre un panel tipo terminal. Pídele un snake y dile «ábrelo».</p></div>
+      <div class="card glass reveal"><div class="ic"><svg><use href="#i-link"/></svg></div><h3>Funciona con Claude</h3><p>Con tu plan Pro o Max, con clave de API, o 100 % local con Ollama. Y Claude Code puede usarlo por MCP.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="interfaz" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow"><i></i>La interfaz</span>
+      <h2 class="silver">Un núcleo de luz que te dice qué está haciendo</h2>
+      <p class="lead">El color cambia con cada estado. Pruébalo:</p>
+    </div>
+    <div class="ui-grid">
+      <div class="glass shot reveal"><img src="assets/app.png" alt="vision app: transcripción tipo terminal, el núcleo y el estado del sistema" loading="lazy"></div>
+      <div class="glass card reveal" style="display:flex;flex-direction:column;justify-content:center">
+        <div class="mini-core"><iframe id="core2" src="nucleo.html?mini=1&transparent=1&static=1" title="Estados del núcleo" loading="lazy"></iframe></div>
+        <div class="states" id="states">
+          <button class="state-btn on" data-s="idle"><i style="background:#8fb0ff"></i>En espera</button>
+          <button class="state-btn" data-s="listening"><i style="background:#60e2ff"></i>Escucha</button>
+          <button class="state-btn" data-s="thinking"><i style="background:#b28cff"></i>Piensa</button>
+          <button class="state-btn" data-s="working"><i style="background:#60e8c4"></i>Trabaja</button>
+          <button class="state-btn" data-s="alert"><i style="background:#ff786e"></i>Pide permiso</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow"><i></i>Instala · Conecta · Pide · Aprueba</span>
+      <h2 class="silver">Cómo funciona</h2>
+    </div>
+    <div class="steps glass reveal">
+      <div class="step"><span class="num">01</span><h4>Instala</h4><p>Un comando con pip, en Windows, macOS o Linux.</p><svg><use href="#i-down"/></svg></div>
+      <div class="step"><span class="num">02</span><h4>Conecta</h4><p>Elige el cerebro: tu plan de Claude, una clave de API u Ollama.</p><svg><use href="#i-brain"/></svg></div>
+      <div class="step"><span class="num">03</span><h4>Pide</h4><p>Por voz o escribiendo, en español o inglés.</p><svg><use href="#i-mic"/></svg></div>
+      <div class="step"><span class="num">04</span><h4>Aprueba</h4><p>Lo que cambia tu sistema espera tu sí.</p><svg><use href="#i-check"/></svg></div>
+      <div class="step"><span class="num">05</span><h4>Listo</h4><p>Vision hace el trabajo y te explica qué hizo.</p><svg><use href="#i-spark"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section id="descargar">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow"><i></i>Descargar</span>
+      <h2 class="silver">Llévatelo hoy</h2>
+      <p class="lead">Elige la forma que te quede mejor. Todo es gratis y de código abierto bajo la licencia Apache-2.0.</p>
+    </div>
+    <div class="grid3">
+      <div class="dl glass reveal">
+        <div class="ic card" style="padding:0;width:46px;height:46px"><div class="ic" style="margin:0"><svg><use href="#i-term"/></svg></div></div>
+        <h3>Con pip (recomendado)</h3>
+        <p>Desde PyPI, con todo incluido: voz, pantalla, Claude y MCP.</p>
+        <div class="cmd"><code><span class="p">$ </span>pip install "open-vision-ai[all]"</code><button class="copy">Copiar</button></div>
+        <a class="btn btn-ghost" href="https://pypi.org/project/open-vision-ai/" target="_blank" rel="noopener">Ver en PyPI <svg><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="dl glass reveal">
+        <div class="ic card" style="padding:0;width:46px;height:46px"><div class="ic" style="margin:0"><svg><use href="#i-down"/></svg></div></div>
+        <h3>Código fuente en ZIP</h3>
+        <p>Todo el código abierto en un archivo. Descomprímelo y corre <code>pip install -e .</code> dentro de la carpeta.</p>
+        <div class="cmd"><code>open-vision-main.zip</code></div>
+        <a class="btn btn-light" href="https://github.com/fliker-ops/open-vision/archive/refs/heads/main.zip"><svg><use href="#i-down"/></svg>Descargar ZIP</a>
+      </div>
+      <div class="dl glass reveal">
+        <div class="ic card" style="padding:0;width:46px;height:46px"><div class="ic" style="margin:0"><svg><use href="#i-git"/></svg></div></div>
+        <h3>Con git</h3>
+        <p>Para contribuir o seguir los cambios día a día.</p>
+        <div class="cmd"><code><span class="p">$ </span>git clone https://github.com/fliker-ops/open-vision</code><button class="copy">Copiar</button></div>
+        <a class="btn btn-ghost" href="https://github.com/fliker-ops/open-vision/releases" target="_blank" rel="noopener">Versiones <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="guia">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><i></i>Guía completa</span>
+      <h2 class="silver">Instalar paso a paso</h2>
+      <p class="lead">Necesitas Python 3.11, 3.12 o 3.13. Elige tu sistema:</p>
+    </div>
+    <div class="tabs reveal" data-group="os">
+      <button class="tab on" data-p="win">Windows</button><button class="tab" data-p="mac">macOS</button>
+      <button class="tab" data-p="ubuntu">Ubuntu / Debian</button><button class="tab" data-p="fedora">Fedora</button>
+    </div>
+
+    <div class="panel on glass guide reveal" data-group="os" id="p-win"><ol>
+      <li><h4>Instala Python y Git</h4><p>Abre PowerShell y corre esto. Si instalas Python desde python.org, marca «Add python.exe to PATH».</p>
+        <div class="cmd"><code>winget install Python.Python.3.12 Git.Git</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Crea un entorno y instala Open Vision</h4><p>Cierra y vuelve a abrir PowerShell, luego:</p>
+        <div class="cmd"><code>py -3.12 -m venv $HOME\open-vision; $HOME\open-vision\Scripts\Activate.ps1</code><button class="copy">Copiar</button></div>
+        <div class="cmd"><code>pip install "open-vision-ai[all]"</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Configúralo</h4><p>Crea la configuración, elige en qué monitor aparece el núcleo y revisa que todo esté bien.</p>
+        <div class="cmd"><code>vision init</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Conéctale un cerebro</h4><p>Mira la sección <a href="#cerebros" style="color:var(--acc)">Cerebros</a> y elige uno. Luego ábrelo:</p>
+        <div class="cmd"><code>vision app</code><button class="copy">Copiar</button></div></li>
+    </ol></div>
+
+    <div class="panel glass guide" data-group="os" id="p-mac"><ol>
+      <li><h4>Instala Python y Git</h4><p>Con <a href="https://brew.sh" style="color:var(--acc)" target="_blank" rel="noopener">Homebrew</a>:</p>
+        <div class="cmd"><code>brew install python@3.12 git portaudio</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Crea un entorno e instala</h4>
+        <div class="cmd"><code>python3.12 -m venv ~/open-vision && source ~/open-vision/bin/activate</code><button class="copy">Copiar</button></div>
+        <div class="cmd"><code>pip install "open-vision-ai[all]"</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Configúralo</h4><p>macOS te pedirá permiso para el micrófono y para grabar la pantalla: acéptalos en Ajustes del Sistema → Privacidad.</p>
+        <div class="cmd"><code>vision init</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Conéctale un cerebro y ábrelo</h4>
+        <div class="cmd"><code>vision app</code><button class="copy">Copiar</button></div></li>
+    </ol></div>
+
+    <div class="panel glass guide" data-group="os" id="p-ubuntu"><ol>
+      <li><h4>Instala lo del sistema</h4>
+        <div class="cmd"><code>sudo apt install python3 python3-venv python3-pip git libportaudio2 espeak-ng python3-tk</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Crea un entorno e instala</h4>
+        <div class="cmd"><code>python3 -m venv ~/open-vision && source ~/open-vision/bin/activate</code><button class="copy">Copiar</button></div>
+        <div class="cmd"><code>pip install "open-vision-ai[all]"</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Configúralo</h4><div class="cmd"><code>vision init</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Conéctale un cerebro y ábrelo</h4><p>Si no abre la ventana, usa <code>vision app --browser</code> y se abre en tu navegador.</p>
+        <div class="cmd"><code>vision app</code><button class="copy">Copiar</button></div></li>
+    </ol></div>
+
+    <div class="panel glass guide" data-group="os" id="p-fedora"><ol>
+      <li><h4>Instala lo del sistema</h4><p>Fedora trae un Python muy nuevo; usamos 3.13 porque algunas librerías de voz todavía no tienen versión para el más reciente.</p>
+        <div class="cmd"><code>sudo dnf install -y python3.13 git portaudio espeak-ng python3-tkinter</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Crea un entorno e instala</h4>
+        <div class="cmd"><code>python3.13 -m venv ~/open-vision && source ~/open-vision/bin/activate</code><button class="copy">Copiar</button></div>
+        <div class="cmd"><code>pip install "open-vision-ai[all]"</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Configúralo</h4><div class="cmd"><code>vision init</code><button class="copy">Copiar</button></div></li>
+      <li><h4>Conéctale un cerebro y ábrelo</h4>
+        <div class="cmd"><code>vision app --browser</code><button class="copy">Copiar</button></div></li>
+    </ol></div>
+
+    <div class="sec-head reveal" style="margin:80px 0 28px">
+      <h2 class="silver" style="font-size:clamp(28px,3.4vw,40px)">Cómo usarlo</h2>
+      <p class="lead">Cada vez que abras una terminal nueva, activa el entorno (<code>source ~/open-vision/bin/activate</code>, o en Windows <code>$HOME\open-vision\Scripts\Activate.ps1</code>) y usa estos comandos:</p>
+    </div>
+    <div class="glass tbl reveal"><table>
+      <tr><th>Comando</th><th>Qué hace</th></tr>
+      <tr><td><code>vision app</code></td><td>Abre el panel: escribes como en una terminal, ves las herramientas que usa y apruebas con un clic (o con las teclas S y N).</td></tr>
+      <tr><td><code>vision voice enroll --owner</code></td><td>Lees 6 frases para que aprenda tu voz. Hazlo una vez antes de usar la voz.</td></tr>
+      <tr><td><code>vision listen</code></td><td>Modo manos libres: di «Visión» y tu petición. Ctrl+C para que deje de escuchar.</td></tr>
+      <tr><td><code>vision chat</code></td><td>El mismo chat, dentro de tu terminal.</td></tr>
+      <tr><td><code>vision ask "…"</code></td><td>Una sola pregunta y listo.</td></tr>
+      <tr><td><code>vision use-claude-plan</code></td><td>Usa tu plan Pro o Max de Claude como cerebro (necesita Claude Code).</td></tr>
+      <tr><td><code>vision mcp</code></td><td>Servidor MCP para que Claude Code o Claude Desktop usen sus herramientas.</td></tr>
+      <tr><td><code>vision doctor</code></td><td>Revisa que todo esté bien instalado y conectado.</td></tr>
+      <tr><td><code>vision face setup</code></td><td>Cambia el monitor, la posición o el tamaño del núcleo.</td></tr>
+    </table></div>
+    <p class="note reveal">Prueba esto en <code>vision app</code>: escribe «créame un juego de snake en Python», espera a que termine y luego escribe «ábrelo». Te pedirá permiso y abrirá el juego.</p>
+  </div>
+</section>
+
+<section id="cerebros">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow"><i></i>Conecta un cerebro</span>
+      <h2 class="silver">Tú eliges con qué piensa</h2>
+      <p class="lead">Puedes poner varios; si uno falla, Vision pasa al siguiente.</p>
+    </div>
+    <div class="grid2">
+      <div class="dl glass reveal"><span class="num">01 · RECOMENDADO SI TIENES CLAUDE</span><h3>Tu plan Pro o Max de Claude</h3>
+        <p>Sin clave de API. Vision habla con Claude a través de Claude Code, con tu cuenta. Cuenta contra los límites de tu plan.</p>
+        <div class="cmd"><code>curl -fsSL https://claude.ai/install.sh | bash</code><button class="copy">Copiar</button></div>
+        <div class="cmd"><code><span class="p">$ </span>claude &nbsp;<span class="p"># inicia sesión una vez y sal con /exit</span></code></div>
+        <div class="cmd"><code>vision use-claude-plan</code><button class="copy">Copiar</button></div></div>
+      <div class="dl glass reveal"><span class="num">02 · PAGO POR USO</span><h3>Claude con clave de API</h3>
+        <p>Crea una clave en console.anthropic.com. Es la opción más rápida. No la compartas ni la subas a GitHub.</p>
+        <div class="cmd"><code>export ANTHROPIC_API_KEY="sk-ant-..."</code><button class="copy">Copiar</button></div>
+        <div class="cmd"><code>vision doctor</code><button class="copy">Copiar</button></div></div>
+      <div class="dl glass reveal"><span class="num">03 · GRATIS Y PRIVADO</span><h3>100 % local con Ollama</h3>
+        <p>Nada sale de tu computadora. Instala <a href="https://ollama.com" style="color:var(--acc)" target="_blank" rel="noopener">Ollama</a> y baja los modelos. Con 8 GB de video o 16 GB de RAM alcanza.</p>
+        <div class="cmd"><code>ollama pull qwen3:8b && ollama pull qwen2.5vl:7b</code><button class="copy">Copiar</button></div>
+        <div class="cmd"><code><span class="p"># en ~/.openvision/config.toml</span> privacy_mode = "local_only"</code></div></div>
+      <div class="dl glass reveal"><span class="num">04 · CUALQUIER SERVIDOR</span><h3>LM Studio, vLLM, OpenRouter…</h3>
+        <p>Cualquier servidor compatible con OpenAI. Agrégalo en <code>~/.openvision/config.toml</code>:</p>
+        <pre class="cmd" style="display:block;white-space:pre;overflow-x:auto;margin:0"><code>[[llm.providers]]
+kind = "openai"
+model = "qwen3-8b"
+base_url = "http://127.0.0.1:1234/v1"</code></pre></div>
+    </div>
+    <p class="note reveal" style="margin-top:22px">Y al revés: con tu plan de Claude, deja que Claude Code use las herramientas de Vision con <code>claude mcp add --scope user open-vision -- vision mcp</code>.</p>
+  </div>
+</section>
+
+<section id="specs">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><i></i>Especificaciones</span>
+      <h2 class="silver">Ficha técnica</h2>
+    </div>
+    <div class="glass tbl reveal"><table>
+      <tr><td>Versión</td><td><span id="ver2">0.1.0</span> · paquete <code>open-vision-ai</code> en PyPI</td></tr>
+      <tr><td>Licencia</td><td>Apache-2.0 (código abierto, uso comercial permitido)</td></tr>
+      <tr><td>Sistemas</td><td>Windows 10/11, macOS 12 o más nuevo, Linux (Ubuntu, Debian, Fedora…)</td></tr>
+      <tr><td>Python</td><td>3.11, 3.12 o 3.13</td></tr>
+      <tr><td>Memoria</td><td>4 GB de RAM con Claude; 16 GB de RAM u 8 GB de video para modelos locales</td></tr>
+      <tr><td>Modelos</td><td>Claude (plan Pro/Max vía Claude Code, o API), Ollama (<code>qwen3:8b</code>, <code>qwen2.5vl:7b</code>), cualquier servidor compatible con OpenAI</td></tr>
+      <tr><td>Voz</td><td>Verificación de hablante antes de transcribir (ECAPA opcional), faster-whisper sin internet, palabra de activación «Visión»</td></tr>
+      <tr><td>Pantalla</td><td>Capturas con mss y análisis con un modelo de visión, solo cuando lo pides</td></tr>
+      <tr><td>Herramientas</td><td><span id="tcount">178</span> en <span id="kcount">20</span> kits, con tres niveles de riesgo y registro de auditoría</td></tr>
+      <tr><td>Interfaces</td><td><code>vision app</code> (panel), <code>vision chat</code> (terminal), <code>vision listen</code> (voz), API local en 127.0.0.1 con token</td></tr>
+      <tr><td>Integraciones</td><td>Servidor MCP para Claude Code y Claude Desktop, skill de Claude, plugins por entry points</td></tr>
+      <tr><td>Privacidad</td><td>Modo <code>local_only</code>: nada sale de tu equipo. Las huellas de voz se guardan como números, nunca el audio.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="herramientas">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><i></i>Catálogo</span>
+      <h2 class="silver">Todas las herramientas</h2>
+      <p class="lead">Así se usa cada una: pídele a Vision lo que necesitas en tus palabras y él elige la herramienta. Abre cualquiera para ver sus parámetros y la llamada exacta. Las descripciones técnicas vienen del código, en inglés.</p>
+    </div>
+    <div class="tool-bar">
+      <label class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Busca una herramienta: git, csv, clima, contraseña…" autocomplete="off"></label>
+      <div class="legend"><span><span class="dot safe"></span>Directa</span><span><span class="dot confirm"></span>Te pregunta</span><span><span class="dot danger"></span>Escribes «sí»</span></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="kits"></div>
+    <div class="empty" id="empty">No hay herramientas con ese nombre.</div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="cta glass reveal">
+      <div><h2 class="display silver">Tu voz.<br>Tus reglas.</h2></div>
+      <div>
+        <p class="lead" style="margin:0 0 24px">Open Vision es gratis y de código abierto. Instálalo, pruébalo y cuéntanos qué le pedirías.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-light" href="#descargar"><svg><use href="#i-down"/></svg>Descargar</a>
+          <a class="btn btn-ghost" href="https://github.com/fliker-ops/open-vision" target="_blank" rel="noopener"><svg><use href="#i-git"/></svg>Dale una estrella</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Open Vision · Apache-2.0 · Hecho en El Salvador</span>
+    <span style="margin-left:auto;display:flex;gap:22px">
+      <a href="https://github.com/fliker-ops/open-vision" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/open-vision-ai/" target="_blank" rel="noopener">PyPI</a>
+      <a href="https://github.com/fliker-ops/open-vision/blob/main/docs/instalar.md" target="_blank" rel="noopener">Guía en GitHub</a>
+      <a href="https://github.com/fliker-ops/open-vision/blob/main/NOTICE" target="_blank" rel="noopener">Créditos</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// nav background
+const nav = $("#nav");
+addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 20), { passive: true });
+
+// reveal on scroll
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+$$(".reveal").forEach((el) => io.observe(el));
+
+// copy buttons
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const code = b.parentElement.querySelector("code").cloneNode(true);
+  code.querySelectorAll(".p").forEach((p) => p.remove());
+  navigator.clipboard.writeText(code.textContent.trim()).then(() => {
+    b.textContent = "Copiado"; b.classList.add("done");
+    setTimeout(() => { b.textContent = "Copiar"; b.classList.remove("done"); }, 1600);
+  });
+});
+
+// tabs
+$$(".tabs").forEach((tabs) => tabs.addEventListener("click", (e) => {
+  const t = e.target.closest(".tab"); if (!t) return;
+  $$(".tab", tabs).forEach((x) => x.classList.toggle("on", x === t));
+  $$(`.panel[data-group="${tabs.dataset.group}"]`).forEach((p) => { p.classList.toggle("on", p.id === "p-" + t.dataset.p); if (p.id === "p-" + t.dataset.p) p.classList.add("in"); });
+}));
+if (/Mac/.test(navigator.platform)) $('.tab[data-p="mac"]').click();
+else if (/Linux/.test(navigator.platform)) $('.tab[data-p="ubuntu"]').click();
+
+// core states
+const core2 = $("#core2");
+$("#states").addEventListener("click", (e) => {
+  const b = e.target.closest(".state-btn"); if (!b) return;
+  $$(".state-btn").forEach((x) => x.classList.toggle("on", x === b));
+  try { core2.contentWindow.setState(b.dataset.s, b.dataset.s === "listening" ? .5 : 0); } catch (_) {}
+});
+
+// tools catalog
+const RISK = { safe: "Se ejecuta directo, no cambia nada importante.", confirm: "Te pregunta antes de ejecutarse.", danger: "Tienes que escribir «si» para que se ejecute." };
+let DATA = null, activeKit = "all";
+function render() {
+  const q = $("#q").value.trim().toLowerCase(); let shown = 0;
+  $("#kits").innerHTML = DATA.kits.filter((k) => activeKit === "all" || k.id === activeKit).map((k) => {
+    const tools = k.tools.filter((t) => !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || k.title.toLowerCase().includes(q));
+    if (!tools.length) return ""; shown += tools.length;
+    const open = q || activeKit !== "all" ? " open" : "";
+    return `<div class="kit glass${open}"><div class="kit-head"><div><h3>${esc(k.title)}</h3><p>${esc(k.summary)}</p></div><span class="count">${tools.length} herramienta${tools.length > 1 ? "s" : ""}</span><svg class="chev"><use href="#i-chev"/></svg></div>
+      <div class="kit-body">${k.ask ? `<div class="kit-ask">Pídeselo así: <b>«${esc(k.ask)}»</b></div>` : ""}
+      ${tools.map((t) => `<div class="tool"><div class="tool-row"><span class="dot ${t.risk}" title="${RISK[t.risk]}"></span><code>${esc(t.name)}</code><span class="d">${esc(t.description)}</span></div>
+        <div class="tool-detail"><div class="k">Parámetros</div>${t.params.length ? `<div class="params">${t.params.map((p) => `<div class="param"><code>${esc(p.name)}${p.required ? '<span class="req">obligatorio</span>' : ""}</code><span class="t">${esc(p.type)}</span><span class="x">${esc(p.description || "—")}</span></div>`).join("")}</div>` : '<div class="risk-txt">No necesita parámetros.</div>'}
+        <div class="k">Llamada</div><div class="cmd"><code>${esc(t.call)}</code><button class="copy">Copiar</button></div>
+        <div class="k">Permiso</div><div class="risk-txt"><span class="dot ${t.risk}"></span>${RISK[t.risk]}</div></div></div>`).join("")}</div></div>`;
+  }).join("");
+  $("#empty").style.display = shown ? "none" : "block";
+}
+$("#kits").addEventListener("click", (e) => {
+  const h = e.target.closest(".kit-head"); if (h) return h.parentElement.classList.toggle("open");
+  const r = e.target.closest(".tool-row"); if (r) r.parentElement.classList.toggle("open");
+});
+$("#q").addEventListener("input", render);
+$("#chips").addEventListener("click", (e) => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  activeKit = c.dataset.k; $$(".chip").forEach((x) => x.classList.toggle("on", x === c)); render();
+});
+fetch("tools.json").then((r) => r.json()).then((d) => {
+  DATA = d;
+  $("#chips").innerHTML = `<button class="chip on" data-k="all">Todas<small>${d.total}</small></button>` + d.kits.map((k) => `<button class="chip" data-k="${k.id}">${esc(k.title)}<small>${k.tools.length}</small></button>`).join("");
+  ["#ver", "#ver2"].forEach((s) => $(s).textContent = d.version);
+  $("#tcount").textContent = d.total; $("#kcount").textContent = d.kits.length;
+  render();
+}).catch(() => { $("#empty").textContent = "No se pudo cargar el catálogo."; $("#empty").style.display = "block"; });
+</script>
+</body>
+</html>
