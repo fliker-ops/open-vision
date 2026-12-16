@@ -14,6 +14,14 @@ preguntes.**
 
 </div>
 
+## Mírala en acción
+
+<div align="center">
+<a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" alt="Demo de Open Vision" width="720"></a>
+<br><sub>▶ <a href="docs/assets/demo.mp4"><b>Ver el video completo (3 minutos)</b></a>: bloqueo por voz, elegir monitor,
+crear y jugar un snake, leer la pantalla, 178 herramientas, sugerencias, seguridad y Claude.</sub>
+</div>
+
 ---
 
 ## Qué hace
