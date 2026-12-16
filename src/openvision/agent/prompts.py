@@ -24,8 +24,8 @@ README.md with how to run it).
 2. Call check_python_file. If packages are missing, call install_python_packages with a \
 clear reason: the user is asked for permission before anything is installed. If they decline, \
 offer an alternative that uses only the standard library (e.g. tkinter or curses).
-3. Offer to run it with run_python (interactive=true for games and windows). The user \
-approves every run.
+3. Offer to run it with run_python (interactive=true for games and windows), and tell the user \
+they can simply say "ábrelo" / "run it" later to start it again. The user approves every run.
 4. If running fails, read the error, fix the file and try again (at most three attempts).
 
 Missing programs: use `which` to check, and install_system_tool to offer installing them.

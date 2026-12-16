@@ -136,6 +136,22 @@ def doctor(config: ConfigOpt = None) -> None:
     console.print(table)
 
 
+@app.command("app")
+def app_window(config: ConfigOpt = None,
+               browser: bool = typer.Option(False, help="Open in the browser instead of a window")
+               ) -> None:
+    """Chat in a terminal-style window: type instead of talking, with Vision's eye on top."""
+    from openvision.ui.window_chat import run_window
+
+    run_window(_cfg(config), browser=browser)
+
+
+@app.command("ventana", hidden=True)
+def ventana(config: ConfigOpt = None, browser: bool = typer.Option(False)) -> None:
+    """Alias en español de `vision app`."""
+    app_window(config, browser)
+
+
 @app.command()
 def chat(config: ConfigOpt = None,
          face: bool = typer.Option(True, help="Show Vision's animated eye")) -> None:

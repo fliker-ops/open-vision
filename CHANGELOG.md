@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+* New face: an animated iris behind glass with a hairline dial, replacing the eye with
+  lightning rays. Same states and API, plus `?mini=1` for small embeds.
+* `vision app`: a terminal-style chat window for people who prefer typing. Tool activity is
+  shown live and permission prompts are buttons (dangerous ones still need "si" typed).
+* "ábrelo" / "ejecútalo" / "run it" starts the program Vision built last, without a model
+  call, after the usual permission prompt. Remembered across restarts.
+
 ## 0.1.0 — 2026-12-16
 
 First public release.

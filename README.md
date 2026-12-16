@@ -28,7 +28,7 @@ asks before it touches your system, and tells you things before you ask.**
 <a href="https://github.com/fliker-ops/open-vision/blob/main/docs/assets/demo.mp4"><img src="https://raw.githubusercontent.com/fliker-ops/open-vision/main/docs/assets/demo.gif" alt="Open Vision demo: the eye, a snake game it wrote and ran, reading the screen, and tools" width="720"></a>
 <br><sub>▶ <a href="https://github.com/fliker-ops/open-vision/blob/main/docs/assets/demo.mp4"><b>Watch the full 3-minute demo</b></a> (Spanish): voice lock, first-run monitor setup,
 building and running a snake game, reading the screen, 178 tools, proactive tips, safety and Claude.<br>
-The tools, the snake game and the voice check run for real; the model's replies are scripted and the terminal is a rendered replay.</sub>
+The tools, the snake game and the voice check run for real; the model's replies are scripted and the terminal is a rendered replay.<br>Recorded with the previous design of the eye.</sub>
 </div>
 
 ---
@@ -45,7 +45,8 @@ The tools, the snake game and the voice check run for real; the model's replies 
 | 🔒 **Safe by design** | Risk-tiered permissions, a recoverable trash, workspace sandbox, secret redaction and an append-only audit log. |
 | 🧠 **Any model** | Claude (Opus 5.5 by default), local models through Ollama, or any OpenAI-compatible server, with automatic fallback and a `local_only` privacy mode. |
 | 🤝 **Works inside Claude** | `vision mcp` turns Vision into an MCP server and ships a Claude skill, so Claude Desktop and Claude Code can see your screen and use all of Vision's tools, with the eye lighting up on your monitor while Claude works. |
-| ✨ **A face** | A living, radiant eye on the monitor you choose that listens, thinks, works and speaks with you. |
+| ⌨️ **Type instead of talk** | `vision app` opens a terminal-style chat window. Ask for a snake game, then just type *ábrelo* / *run it* to play it. |
+| ✨ **A face** | A calm, animated iris on the monitor you choose: it listens, thinks, works and speaks with you, and its color tells you which. |
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/fliker-ops/open-vision/main/docs/assets/vision-states.png" alt="Vision's expressions" width="900">
@@ -65,7 +66,7 @@ vision voice enroll --owner          # read 6 phrases so Vision learns your voic
 vision listen                        # hands-free: "Vision, make me a snake game in Python"
 ```
 
-Prefer typing? `vision chat`. One-off? `vision ask "what's the weather in San Salvador?"`.
+Prefer typing? `vision app` opens a terminal-style window ([see it](#type-instead-of-talk)); `vision chat` does the same inside your terminal. One-off? `vision ask "what's the weather in San Salvador?"`.
 
 **Try it without installing anything** (needs [uv](https://docs.astral.sh/uv/)):
 
@@ -111,6 +112,17 @@ tú › créame un juego de snake en Python
 │ moverte; la serpiente acelera cada 5 manzanas.                      │
 ╰─────────────────────────────────────────────────────────────────────╯
 ```
+
+## Type instead of talk
+
+Not everyone wants to talk to their computer. `vision app` opens a window that works like a
+terminal: type a request, watch the tools Vision uses, and approve installs or runs with a click
+(or the `s` / `n` keys). Say *créame un juego de snake en Python*, then *ábrelo*, and the game
+starts: Vision remembers the last program it built, even after a restart.
+
+<div align="center">
+<img src="https://raw.githubusercontent.com/fliker-ops/open-vision/main/docs/assets/app.png" alt="Open Vision's terminal-style chat window: building a snake game and asking permission to run it" width="760">
+</div>
 
 ## Architecture
 
@@ -168,6 +180,7 @@ More in [docs/architecture.md](https://github.com/fliker-ops/open-vision/blob/ma
 | Command | What it does |
 |---|---|
 | `vision init` | Create the config, choose the eye's monitor, run a health check |
+| `vision app` | Terminal-style chat window with the eye on top; permission prompts are buttons |
 | `vision chat` | Text chat with the eye on screen (`/screen`, `/suggest`, `/memory`, `/audit`) |
 | `vision listen` | Hands-free voice mode with wake word and speaker lock |
 | `vision ask "…"` | One request from the shell or a script |

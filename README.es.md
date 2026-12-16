@@ -47,8 +47,10 @@ Las herramientas, el snake y la verificación de voz se ejecutaron de verdad; la
 * 🤝 **Funciona dentro de Claude.** `vision mcp` convierte a Visión en un servidor MCP y
   trae una skill de Claude: Claude Desktop y Claude Code pueden ver tu pantalla y usar todas
   las herramientas de Visión, y el ojo se ilumina en tu monitor mientras Claude trabaja. Configúralo con `vision connect-claude`.
-* ✨ **Tiene cara.** Un ojo radiante y animado en el monitor que elijas, que escucha, piensa,
-  trabaja y habla contigo.
+* ⌨️ **Si te da pena hablar, escríbele.** `vision app` abre una ventana tipo terminal. Pídele
+  un juego de snake y luego escribe *ábrelo* para jugarlo.
+* ✨ **Tiene cara.** Un iris tranquilo y animado en el monitor que elijas. Escucha, piensa,
+  trabaja y habla contigo, y su color te dice qué está haciendo.
 
 ## Instalación
 
@@ -63,7 +65,7 @@ vision voice enroll --owner          # lee 6 frases para que Visión aprenda tu 
 vision listen                        # manos libres: "Visión, créame un juego de snake"
 ```
 
-¿Prefieres escribir? `vision chat`. ¿Una sola orden? `vision ask "¿cómo está el clima en San
+¿Prefieres escribir? `vision app` abre una ventana tipo terminal; `vision chat` hace lo mismo dentro de tu terminal. ¿Una sola orden? `vision ask "¿cómo está el clima en San
 Salvador?"`.
 
 ### Conectar Claude
@@ -78,6 +80,17 @@ ant auth login            # o define la variable ANTHROPIC_API_KEY
 Instala [Ollama](https://ollama.com), luego `ollama pull qwen3:8b` y
 `ollama pull qwen2.5vl:7b`, y pon `privacy_mode = "local_only"` en
 `~/.openvision/config.toml`.
+
+## Escríbele en vez de hablarle
+
+`vision app` abre una ventana que funciona como una terminal: escribes lo que quieres, ves las
+herramientas que usa Visión y apruebas instalaciones o ejecuciones con un clic (o con las teclas
+`s` / `n`). Escribe *créame un juego de snake en Python* y luego *ábrelo*: el juego arranca.
+Visión recuerda el último programa que creó, aunque cierres y vuelvas a abrir.
+
+<div align="center">
+<img src="docs/assets/app.png" alt="Ventana de chat tipo terminal de Open Vision" width="760">
+</div>
 
 ## La cara de Visión
 
@@ -99,6 +112,7 @@ hablando (pulsos de luz) y atención (rojo).
 | Comando | Qué hace |
 |---|---|
 | `vision init` | Crea la configuración, elige el monitor del ojo y revisa todo |
+| `vision app` | Ventana de chat tipo terminal con el ojo arriba; los permisos son botones |
 | `vision chat` | Chat de texto con el ojo en pantalla (`/screen`, `/suggest`, `/memory`, `/audit`) |
 | `vision listen` | Modo voz con palabra de activación y bloqueo por voz |
 | `vision ask "…"` | Una orden desde la terminal |

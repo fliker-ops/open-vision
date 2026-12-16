@@ -95,6 +95,7 @@ def register(reg: ToolRegistry) -> None:
             grant_key=f"run:{target}",
         ):
             raise ToolError("User declined running the program.")
+        ctx.remember_program(target)
         if interactive:
             subprocess.Popen(cmd, cwd=target.parent)
             return f"Launched {target.name} in its own window."

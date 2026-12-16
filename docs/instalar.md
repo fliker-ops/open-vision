@@ -49,7 +49,8 @@ vision voice enroll --owner  # lee 6 frases para que Visión aprenda tu voz
 
 ```bash
 vision listen    # manos libres: "Visión, créame un juego de snake en Python"
-vision chat      # para escribir en vez de hablar
+vision app       # para escribir en vez de hablar, en una ventana tipo terminal
+vision chat      # lo mismo, dentro de tu terminal
 ```
 
 ## Usarlo desde Claude Code o Claude Desktop

@@ -30,6 +30,14 @@ def _date(now: dt.datetime, lang: str) -> str:
     return f"Today is {now:%A, %B %d, %Y}."
 
 
+# "ábrelo", "ejecútalo", "abre el juego", "run it"… right after Vision built something.
+RUN_LAST = re.compile(
+    r"^(visi[oó]n,?\s+)?(por favor\s+)?("
+    r"(á|a)brel[oa]|ejec[uú]tal[oa]|c[oó]rrel[oa]|in[ií]cial[oa]|j[uú]egal[oa]|pru[eé]bal[oa]|"
+    r"(abre|ejecuta|corre|inicia)( el| mi)? (juego|programa|app|aplicaci[oó]n)|"
+    r"(open|run|start|launch|play) (it|the (game|program|app))( now)?)"
+    r"(\s+por favor|\s+please)?$", re.I)
+
 RULES: list[tuple[re.Pattern[str], Callable[[re.Match[str], dt.datetime, str], FastResult]]] = [
     (re.compile(r"^(qu[eé] hora es|dime la hora|what time is it)\??$", re.I),
      lambda m, now, lang: FastResult(_time(now, lang))),
@@ -38,6 +46,8 @@ RULES: list[tuple[re.Pattern[str], Callable[[re.Match[str], dt.datetime, str], F
     (re.compile(r"^(abre|open|abrir)\s+(https?://\S+)$", re.I),
      lambda m, now, lang: FastResult("Abriendo." if lang == "es" else "Opening.", "open_url",
                                      m.group(2))),
+    (RUN_LAST, lambda m, now, lang: FastResult(
+        "Abriendo tu programa." if lang == "es" else "Starting your program.", "run_last")),
     (re.compile(r"^(busca|search( for)?)\s+(.+?)\s+(en|on) (google|internet|la web|the web)$",
                 re.I),
      lambda m, now, lang: FastResult("Buscando." if lang == "es" else "Searching.", "open_url",

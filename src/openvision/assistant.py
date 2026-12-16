@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
 
 from openvision.agent.loop import Agent, AgentResult
 from openvision.agent.prompts import system_prompt
@@ -21,6 +22,23 @@ from openvision.tools import default_registry
 from openvision.tools.base import ToolRegistry
 
 HISTORY_TURNS = 30
+GUI_MODULES = {"pygame", "tkinter", "turtle", "arcade", "pyglet", "kivy", "PyQt5", "PyQt6",
+               "PySide6", "wx", "ursina", "curses", "flet", "webview"}
+
+
+def is_gui_program(path: Path) -> bool:
+    """Games and windowed apps are started detached instead of waited on."""
+    import ast
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, SyntaxError):
+        return False
+    for node in ast.walk(tree):
+        names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
+            [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+        if any(n.split(".")[0] in GUI_MODULES for n in names):
+            return True
+    return False
 
 
 @dataclass
@@ -60,9 +78,36 @@ class Assistant:
         fast = fast_match(text, self.config.language)
         if not fast:
             return None
+        if fast.action == "run_last":
+            return self._run_last()
         if fast.action and fast.action in self.tools:
             self.agent._execute(fast.action, {"url": fast.argument})
         return Reply(fast.reply, fast=True)
+
+    def _run_last(self) -> Reply:
+        """Start the program Vision wrote or ran last (asks permission like any run)."""
+        es = self.config.language == "es"
+        program = self.ctx.recall_program()
+        if program is None or "run_python" not in self.tools:
+            return Reply("Todavía no he creado ningún programa. Dime cuál quieres abrir."
+                         if es else "I haven't built a program yet. Tell me which one to open.",
+                         fast=True)
+        root = self.config.workspace.expanduser().resolve()
+        try:
+            rel = str(program.resolve().relative_to(root))
+        except ValueError:
+            return Reply(f"{program} está fuera de tu carpeta de trabajo." if es
+                         else f"{program} is outside your workspace.", fast=True)
+        result, ok = self.agent._execute("run_python",
+                                         {"path": rel, "interactive": is_gui_program(program)})
+        if ok:
+            text = (f"Listo, abrí {program.name}." if es else f"Started {program.name}.")
+            if not result.startswith("Launched"):
+                text += "\n\n" + result
+        else:
+            text = (f"No pude abrir {program.name}: " if es
+                    else f"Couldn't start {program.name}: ") + result.removeprefix("Error: ")
+        return Reply(text, fast=True)
 
     def ask(self, text: str, images: list[bytes] | None = None) -> Reply:
         self.memory.add_turn(self.session, "user", text)
