@@ -41,6 +41,7 @@ Options:
 | Flag | Effect |
 |---|---|
 | `--toolkits dev_tools,file_ops` | Expose only these toolkits (fewer tools, faster for Claude to choose) |
+| `--no-face` | Don't show Vision's eye. By default the eye you set up with `vision init` appears and glows while Claude uses a tool (cyan for screenshots, green while working, red on errors). |
 | `--allow-dangerous` | Also expose shell and process-killing tools. Needs `safety.allow_shell = true` too. |
 | `-c path/to/config.toml` | Use another config file |
 

@@ -16,4 +16,4 @@ First public release.
 * Risk-tiered permissions, audit log, secret redaction, workspace sandbox.
 * Local HTTP API, plugin entry points.
 * Claude integration: `vision mcp` MCP server (all tools plus `screenshot`),
-  `vision connect-claude`, and a Claude skill in `integrations/claude-skill/open-vision`.
+  `vision connect-claude`, the eye reacting to Claude's tool calls, and a Claude skill in `integrations/claude-skill/open-vision`.

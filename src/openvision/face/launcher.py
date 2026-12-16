@@ -56,16 +56,30 @@ class FaceHandle:
         self._idle_timer.daemon = True
         self._idle_timer.start()
 
+    def working(self, tool_name: str) -> None:
+        """Glow while a tool runs, then rest a few seconds after the last one."""
+        if self._idle_timer:
+            self._idle_timer.cancel()
+        self.server.set_state("listening" if tool_name == "screenshot" else "working")
+
+    def done(self, ok: bool) -> None:
+        if not ok:
+            self.server.set_state("alert")
+        self._schedule_idle(3.0 if ok else 2.0)
+
     def close(self) -> None:
         if self.process and self.process.poll() is None:
             self.process.terminate()
         self.server.stop()
 
 
-def start_face(data_dir: Path, settings: FaceSettings) -> FaceHandle | None:
+def start_face(data_dir: Path, settings: FaceSettings,
+               quiet: bool = False) -> FaceHandle | None:
+    """Open the eye window. ``quiet`` keeps the window process off stdout (MCP uses it)."""
     if not settings.enabled:
         return None
     server = FaceServer().start()
+    out = subprocess.DEVNULL if quiet else None
     proc = subprocess.Popen([sys.executable, "-m", "openvision.face", server.url,
-                             str(data_dir)])
+                             str(data_dir)], stdout=out, stdin=out)
     return FaceHandle(server, proc)

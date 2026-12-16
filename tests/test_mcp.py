@@ -70,3 +70,24 @@ def test_server_lists_tools_with_annotations(cfg) -> None:
 
     assert build_server(cfg, {"math_tools"}) is not None
     assert types.TextContent(type="text", text="x").text == "x"
+
+
+def test_face_handle_follows_tool_calls() -> None:
+    from openvision.face.launcher import FaceHandle
+    from openvision.face.server import FaceServer
+
+    server = FaceServer()
+    handle = FaceHandle(server, None)
+    handle.working("calculate")
+    assert server.state == "working"
+    handle.working("screenshot")
+    assert server.state == "listening"
+    handle.done(ok=False)
+    assert server.state == "alert"
+    handle._idle_timer.cancel()
+
+
+def test_eye_skipped_without_settings(cfg) -> None:
+    from openvision.mcp_server import start_eye
+
+    assert start_eye(cfg) is None

@@ -474,12 +474,13 @@ def face_set(monitor: int | None = typer.Option(None, help="Monitor number"),
 def mcp(toolkits: str = typer.Option("", help="Comma-separated toolkits (default: all)"),
         allow_dangerous: bool = typer.Option(False, help="Expose shell/kill tools (also "
                                                           "needs safety.allow_shell)"),
+        face: bool = typer.Option(True, help="Show Vision's eye while Claude uses it"),
         config: ConfigOpt = None) -> None:
     """Run Vision as an MCP server so Claude Desktop / Claude Code can use its tools."""
     from openvision.mcp_server import run_stdio
 
     kits = {k.strip() for k in toolkits.split(",") if k.strip()} or None
-    run_stdio(_cfg(config), kits, allow_dangerous)
+    run_stdio(_cfg(config), kits, allow_dangerous, show_face=face)
 
 
 @app.command("connect-claude")

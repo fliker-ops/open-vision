@@ -124,8 +124,24 @@ def call_tool(reg: ToolRegistry, ctx: ToolContext, name: str,
     return redact(str(result))[:50_000], not ok
 
 
+def start_eye(cfg: AppConfig) -> Any:
+    """Show Vision's eye while Claude works, if the user set it up with `vision init`.
+
+    No wizard here: stdin/stdout belong to the MCP protocol.
+    """
+    try:
+        from openvision.face.launcher import start_face
+        from openvision.face.settings import FaceSettings
+
+        settings = FaceSettings.load(cfg.data_dir)
+        return start_face(cfg.data_dir, settings, quiet=True) if settings else None
+    except Exception:  # the eye is a nicety; never stop the server for it
+        log.exception("Could not start Vision's eye")
+        return None
+
+
 def build_server(cfg: AppConfig, toolkits: set[str] | None = None,
-                 allow_dangerous: bool = False) -> Any:
+                 allow_dangerous: bool = False, face: Any = None) -> Any:
     import mcp_types as types
     from mcp.server.lowlevel import Server
 
@@ -137,8 +153,12 @@ def build_server(cfg: AppConfig, toolkits: set[str] | None = None,
         return types.ListToolsResult(tools=tools)
 
     async def on_call_tool(_ctx: Any, params: Any) -> Any:
+        if face:
+            face.working(params.name)
         out, is_error = await asyncio.to_thread(call_tool, reg, ctx, params.name,
                                                 dict(params.arguments or {}))
+        if face:
+            face.done(not is_error)
         if isinstance(out, bytes):
             content: list[Any] = [types.ImageContent(
                 type="image", data=base64.b64encode(out).decode(), mime_type="image/png")]
@@ -151,13 +171,19 @@ def build_server(cfg: AppConfig, toolkits: set[str] | None = None,
 
 
 def run_stdio(cfg: AppConfig, toolkits: set[str] | None = None,
-              allow_dangerous: bool = False) -> None:  # pragma: no cover - needs a client
+              allow_dangerous: bool = False,
+              show_face: bool = True) -> None:  # pragma: no cover - needs a client
     from mcp.server.stdio import stdio_server
 
-    server = build_server(cfg, toolkits, allow_dangerous)
+    face = start_eye(cfg) if show_face else None
+    server = build_server(cfg, toolkits, allow_dangerous, face)
 
     async def main() -> None:
         async with stdio_server() as (read, write):
             await server.run(read, write, server.create_initialization_options())
 
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    finally:
+        if face:
+            face.close()

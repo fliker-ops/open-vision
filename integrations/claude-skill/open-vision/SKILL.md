@@ -26,6 +26,9 @@ vision connect-claude        # prints the exact command / JSON for their machine
 If the MCP tools are not available but a shell is, the same actions work through the CLI:
 `vision ask "<request>"`, `vision screen "<question>"`, `vision suggest`, `vision doctor`.
 
+Vision's animated eye appears on the user's monitor and lights up while you call its
+tools, so the user can see when Vision is working for you.
+
 ## How to work
 
 1. **Look before you guess.** When the user mentions something on their screen ("this

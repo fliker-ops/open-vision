@@ -37,7 +37,7 @@ preguntes.**
   `local_only` nada sale de tu computadora.
 * 🤝 **Funciona dentro de Claude.** `vision mcp` convierte a Visión en un servidor MCP y
   trae una skill de Claude: Claude Desktop y Claude Code pueden ver tu pantalla y usar todas
-  las herramientas de Visión. Configúralo con `vision connect-claude`.
+  las herramientas de Visión, y el ojo se ilumina en tu monitor mientras Claude trabaja. Configúralo con `vision connect-claude`.
 * ✨ **Tiene cara.** Un ojo radiante y animado en el monitor que elijas, que escucha, piensa,
   trabaja y habla contigo.
 

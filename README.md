@@ -31,7 +31,7 @@ asks before it touches your system, and tells you things before you ask.**
 | 💡 **Proactive** | Low battery, low disk, a tool that keeps failing, a project without git: Vision speaks up, and learns which suggestions you ignore. |
 | 🔒 **Safe by design** | Risk-tiered permissions, a recoverable trash, workspace sandbox, secret redaction and an append-only audit log. |
 | 🧠 **Any model** | Claude (Opus 5.5 by default), local models through Ollama, or any OpenAI-compatible server, with automatic fallback and a `local_only` privacy mode. |
-| 🤝 **Works inside Claude** | `vision mcp` turns Vision into an MCP server and ships a Claude skill, so Claude Desktop and Claude Code can see your screen and use all of Vision's tools. |
+| 🤝 **Works inside Claude** | `vision mcp` turns Vision into an MCP server and ships a Claude skill, so Claude Desktop and Claude Code can see your screen and use all of Vision's tools, with the eye lighting up on your monitor while Claude works. |
 | ✨ **A face** | A living, radiant eye on the monitor you choose that listens, thinks, works and speaks with you. |
 
 <div align="center">
