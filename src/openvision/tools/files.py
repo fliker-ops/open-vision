@@ -69,5 +69,5 @@ def register(reg: ToolRegistry) -> None:
             raise ToolError(f"Not a directory: {path}")
         root = ctx.config.workspace.expanduser().resolve()
         entries = sorted(target.rglob("*"))[:300]
-        lines = [str(p.relative_to(root)) + ("/" if p.is_dir() else "") for p in entries]
+        lines = [p.relative_to(root).as_posix() + ("/" if p.is_dir() else "") for p in entries]
         return "\n".join(lines) or "(empty)"

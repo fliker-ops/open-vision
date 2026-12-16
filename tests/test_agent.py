@@ -9,7 +9,7 @@ from openvision.safety.permissions import PermissionManager
 from openvision.tools import default_registry
 from tests.conftest import RecordingConfirmer, ScriptedLLM
 
-SNAKE = "import curses\n\ndef main():\n    print('snake ready')\n\nmain()\n"
+SNAKE = "import random\n\ndef main():\n    print('snake ready')\n\nmain()\n"
 
 
 def test_agent_builds_and_runs_a_program(ctx) -> None:

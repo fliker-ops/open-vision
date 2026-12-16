@@ -116,7 +116,7 @@ def register(reg: ToolRegistry) -> None:
         """
         root = resolve_in_workspace(ctx, folder)
         base = ctx.config.workspace.expanduser().resolve()
-        hits = [str(p.relative_to(base)) for p in root.rglob("*")
+        hits = [p.relative_to(base).as_posix() for p in root.rglob("*")
                 if p.is_file() and fnmatch.fnmatch(p.name.lower(), pattern.lower())]
         return "\n".join(hits[:200]) or "No files found."
 
@@ -140,7 +140,7 @@ def register(reg: ToolRegistry) -> None:
             try:
                 for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
                     if needle in line.lower():
-                        out.append(f"{p.relative_to(base)}:{i}: {line.strip()[:160]}")
+                        out.append(f"{p.relative_to(base).as_posix()}:{i}: {line.strip()[:160]}")
             except (UnicodeDecodeError, OSError):
                 continue
             if len(out) >= 200:
@@ -238,7 +238,7 @@ def register(reg: ToolRegistry) -> None:
         for p in resolve_in_workspace(ctx, folder).rglob("*"):
             if p.is_file() and p.stat().st_size < 200_000_000:
                 by_hash[hashlib.sha256(p.read_bytes()).hexdigest()].append(
-                    str(p.relative_to(base)))
+                    p.relative_to(base).as_posix())
         groups = [g for g in by_hash.values() if len(g) > 1]
         return "\n\n".join("\n".join(g) for g in groups) or "No duplicates."
 
@@ -254,7 +254,7 @@ def register(reg: ToolRegistry) -> None:
         files = [(p.stat().st_size, p) for p in resolve_in_workspace(ctx, folder).rglob("*")
                  if p.is_file()]
         files.sort(reverse=True)
-        return "\n".join(f"{_human(s)}  {p.relative_to(base)}" for s, p in files[:top]) \
+        return "\n".join(f"{_human(s)}  {p.relative_to(base).as_posix()}" for s, p in files[:top]) \
             or "No files."
 
     @reg.tool()

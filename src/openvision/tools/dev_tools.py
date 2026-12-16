@@ -279,7 +279,7 @@ def register(reg: ToolRegistry) -> None:
                 for i, line in enumerate(p.read_text(encoding="utf-8", errors="ignore")
                                          .splitlines(), 1):
                     if re.search(r"\b(TODO|FIXME|HACK|XXX)\b", line):
-                        out.append(f"{p.relative_to(base)}:{i}: {line.strip()[:140]}")
+                        out.append(f"{p.relative_to(base).as_posix()}:{i}: {line.strip()[:140]}")
         return "\n".join(out[:200]) or "No TODOs. 🎉"
 
     @reg.tool()
