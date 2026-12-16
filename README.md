@@ -60,7 +60,7 @@ Needs Python 3.11+ and Git. **Step-by-step guide for Windows, macOS and Linux, w
 The short version:
 
 ```bash
-pip install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"
 vision init                          # config + choose the monitor for the eye + health check
 vision voice enroll --owner          # read 6 phrases so Vision learns your voice
 vision listen                        # hands-free: "Vision, make me a snake game in Python"
@@ -71,20 +71,20 @@ Prefer typing? `vision app` opens the HUD window ([see it](#type-instead-of-talk
 **Try it without installing anything** (needs [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-uvx --from "open-vision[claude] @ git+https://github.com/fliker-ops/open-vision" vision chat
+uvx --from "open-vision-ai[claude] @ git+https://github.com/fliker-ops/open-vision" vision chat
 ```
 
 **Give Claude Code eyes and Vision's tools in one line:**
 
 ```bash
-claude mcp add open-vision -- uvx --from "open-vision[mcp] @ git+https://github.com/fliker-ops/open-vision" vision mcp
+claude mcp add open-vision -- uvx --from "open-vision-ai[mcp] @ git+https://github.com/fliker-ops/open-vision" vision mcp
 ```
 
 ### Pick your brain
 
 | Option | Setup |
 |---|---|
-| **Claude** (best quality) | `pip install "open-vision[claude] @ git+https://github.com/fliker-ops/open-vision"`, then `ant auth login` or set `ANTHROPIC_API_KEY` |
+| **Claude** (best quality) | `pip install "open-vision-ai[claude] @ git+https://github.com/fliker-ops/open-vision"`, then `ant auth login` or set `ANTHROPIC_API_KEY` |
 | **Local / private** | Install [Ollama](https://ollama.com), then `ollama pull qwen3:8b` and `ollama pull qwen2.5vl:7b` |
 | **Anything else** | Any OpenAI-compatible endpoint (OpenRouter, LM Studio, vLLM…) in `config.toml` |
 
@@ -281,7 +281,7 @@ Contributions are welcome: read [CONTRIBUTING.md](https://github.com/fliker-ops/
 
 Ideas, not promises. Each one is a good place to help:
 
-- [ ] `pip install open-vision` from PyPI and a listing in the official MCP Registry
+- [ ] `pip install open-vision-ai` from PyPI and a listing in the official MCP Registry
 - [ ] One-click installers for Windows and macOS
 - [ ] Wake word and voice packs for more languages (Spanish and English today)
 - [ ] A local web page to browse the audit log, memory and suggestions

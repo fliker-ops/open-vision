@@ -117,14 +117,15 @@ def doctor(config: ConfigOpt = None) -> None:
             ok, hint = False, str(exc)
         row(f"LLM {pc.kind}:{pc.model}", ok, hint)
     extras = {
-        "Claude SDK (anthropic)": ("anthropic", "pip install 'open-vision[claude]'"),
-        "Microphone (sounddevice)": ("sounddevice", "pip install 'open-vision[voice]'"),
-        "Speech-to-text (faster_whisper)": ("faster_whisper", "pip install 'open-vision[voice]'"),
-        "Text-to-speech (pyttsx3)": ("pyttsx3", "pip install 'open-vision[voice]'"),
-        "Pro speaker ID (speechbrain)": ("speechbrain", "pip install 'open-vision[voice-pro]'"),
-        "Screen capture (mss)": ("mss", "pip install 'open-vision[screen]'"),
-        "System stats (psutil)": ("psutil", "pip install 'open-vision[system]'"),
-        "Local API (fastapi)": ("fastapi", "pip install 'open-vision[server]'"),
+        "Claude SDK (anthropic)": ("anthropic", "pip install 'open-vision-ai[claude]'"),
+        "Microphone (sounddevice)": ("sounddevice", "pip install 'open-vision-ai[voice]'"),
+        "Speech-to-text (faster_whisper)": ("faster_whisper",
+                                            "pip install 'open-vision-ai[voice]'"),
+        "Text-to-speech (pyttsx3)": ("pyttsx3", "pip install 'open-vision-ai[voice]'"),
+        "Pro speaker ID (speechbrain)": ("speechbrain", "pip install 'open-vision-ai[voice-pro]'"),
+        "Screen capture (mss)": ("mss", "pip install 'open-vision-ai[screen]'"),
+        "System stats (psutil)": ("psutil", "pip install 'open-vision-ai[system]'"),
+        "Local API (fastapi)": ("fastapi", "pip install 'open-vision-ai[server]'"),
     }
     for label, (module, hint) in extras.items():
         row(label, importlib.util.find_spec(module) is not None, hint)

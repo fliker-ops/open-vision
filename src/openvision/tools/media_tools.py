@@ -19,7 +19,7 @@ def _pil():  # type: ignore[no-untyped-def]
 
         return Image
     except ImportError as exc:
-        raise ToolError("Image tools need Pillow: pip install 'open-vision[screen]'") from exc
+        raise ToolError("Image tools need Pillow: pip install 'open-vision-ai[screen]'") from exc
 
 
 def register(reg: ToolRegistry) -> None:

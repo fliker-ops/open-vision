@@ -3,7 +3,7 @@ name: Release
 # Publishing a GitHub release (for example v0.1.0) builds the package and uploads it to PyPI
 # with Trusted Publishing, so no API token is stored in this repository.
 # One-time setup on PyPI: https://pypi.org/manage/account/publishing/ → add a pending
-# publisher for project "open-vision", owner "fliker-ops", repo "open-vision",
+# publisher for project "open-vision-ai", owner "fliker-ops", repo "open-vision",
 # workflow "release.yml", environment "pypi".
 
 on:

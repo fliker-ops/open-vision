@@ -1,7 +1,7 @@
 [project]
 name = "vision-hello-plugin"
 version = "0.1.0"
-dependencies = ["open-vision"]
+dependencies = ["open-vision-ai"]
 
 [project.entry-points."openvision.plugins"]
 hello = "vision_hello_plugin:register"

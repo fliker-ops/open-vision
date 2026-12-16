@@ -12,12 +12,12 @@
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
-      "identifier": "open-vision",
+      "identifier": "open-vision-ai",
       "version": "0.1.0",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         { "type": "positional", "value": "--from" },
-        { "type": "positional", "value": "open-vision[mcp]==0.1.0" }
+        { "type": "positional", "value": "open-vision-ai[mcp]==0.1.0" }
       ],
       "packageArguments": [
         { "type": "positional", "value": "mcp" }

@@ -24,7 +24,8 @@ class AnthropicProvider(LLMProvider):
         try:
             import anthropic
         except ImportError as exc:  # pragma: no cover - optional dependency
-            raise LLMError("Install the Claude extra: pip install 'open-vision[claude]'") from exc
+            raise LLMError(
+                "Install the Claude extra: pip install 'open-vision-ai[claude]'") from exc
         self._anthropic = anthropic
         api_key = os.environ.get(api_key_env) if api_key_env else None
         # With no key the SDK falls back to `ant auth login` credentials.

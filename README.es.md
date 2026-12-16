@@ -59,7 +59,7 @@ Necesitas Python 3.11 o más y Git. **Guía paso a paso para Windows, macOS y Li
 La versión corta:
 
 ```bash
-pip install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"
 vision init                          # configuración + elegir monitor del ojo + revisión
 vision voice enroll --owner          # lee 6 frases para que Visión aprenda tu voz
 vision listen                        # manos libres: "Visión, créame un juego de snake"
@@ -71,7 +71,7 @@ Salvador?"`.
 ### Conectar Claude
 
 ```bash
-pip install "open-vision[claude] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[claude] @ git+https://github.com/fliker-ops/open-vision"
 ant auth login            # o define la variable ANTHROPIC_API_KEY
 ```
 

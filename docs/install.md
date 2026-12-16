@@ -18,13 +18,13 @@ Check it worked: `python --version` (or `python3 --version`) should print 3.11 o
 python -m venv vision-env
 # Windows:      vision-env\Scripts\activate
 # macOS/Linux:  source vision-env/bin/activate
-pip install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"
 ```
 
 `[all]` brings voice, screen, the eye, Claude and the MCP server. If you only want to type
-(no microphone), `open-vision[claude,screen]` is lighter.
+(no microphone), `open-vision-ai[claude,screen]` is lighter.
 
-> Already use [uv](https://docs.astral.sh/uv/)? `uv tool install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"` does steps 1–2 in one line.
+> Already use [uv](https://docs.astral.sh/uv/)? `uv tool install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"` does steps 1–2 in one line.
 
 ## 3. Choose a brain
 
