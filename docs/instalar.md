@@ -33,6 +33,7 @@ Escoge **uno**:
 * **Claude** (las mejores respuestas): saca una API key en [console.anthropic.com](https://console.anthropic.com) y guárdala:
   * Windows (PowerShell): `setx ANTHROPIC_API_KEY "sk-ant-..."` y abre una terminal nueva
   * macOS/Linux: `export ANTHROPIC_API_KEY="sk-ant-..."` (agrégalo a `~/.bashrc` o `~/.zshrc`)
+  * ¿Tienes el plan Pro o Max de Claude? Instala Claude Code (`curl -fsSL https://claude.ai/install.sh | bash`), corre `claude` una vez para iniciar sesión y luego `vision use-claude-plan`. No necesitas clave de API.
 * **100 % local y gratis**: instala [Ollama](https://ollama.com) y luego
   `ollama pull qwen3:8b` y `ollama pull qwen2.5vl:7b`. Necesita unos 8 GB de RAM libre.
 

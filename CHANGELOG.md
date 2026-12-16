@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* `kind = "claude-code"` provider and `vision use-claude-plan`: power Vision (including
+  `vision app` and voice) with a Claude Pro or Max plan through the Claude Code CLI, no API key.
 * New face, *the core*: a sphere of light grains with tilted orbit rings, replacing the eye
   with lightning rays. Same states and API, plus `?mini=1` for small embeds. It is also the
   new logo.

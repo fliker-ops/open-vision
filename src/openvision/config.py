@@ -21,7 +21,7 @@ HOME = Path(os.environ.get("OPENVISION_HOME", Path.home() / ".openvision"))
 class ProviderConfig(BaseModel):
     """One LLM backend. ``kind`` selects the adapter."""
 
-    kind: Literal["anthropic", "ollama", "openai"]
+    kind: Literal["anthropic", "ollama", "openai", "claude-code"]
     model: str
     base_url: str | None = None
     api_key_env: str | None = None

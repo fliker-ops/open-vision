@@ -499,6 +499,63 @@ def mcp(toolkits: str = typer.Option("", help="Comma-separated toolkits (default
     run_stdio(_cfg(config), kits, allow_dangerous, show_face=face)
 
 
+CLAUDE_PLAN_BLOCK = """[[llm.providers]]
+kind = "claude-code"                  # your Claude Pro/Max plan, through Claude Code
+model = "{model}"
+vision = true
+
+"""
+CLAUDE_PLAN_VISION_BLOCK = """[[llm.vision_providers]]
+kind = "claude-code"
+model = "{model}"
+vision = true
+
+"""
+
+
+def enable_claude_plan(text: str, model: str = "sonnet") -> str:
+    """Put a Claude Code provider first in a config.toml text and prefer the cloud."""
+    import re
+
+    if re.search(r'^kind\s*=\s*"claude-code"', text, re.M):
+        return text
+    block = CLAUDE_PLAN_BLOCK.format(model=model)
+    idx = text.find("[[llm.providers]]")
+    text = text[:idx] + block + text[idx:] if idx != -1 else text + "\n" + block
+    vblock = CLAUDE_PLAN_VISION_BLOCK.format(model=model)
+    idx = text.find("[[llm.vision_providers]]")
+    text = text[:idx] + vblock + text[idx:] if idx != -1 else text + "\n" + vblock
+    if re.search(r"^privacy_mode\s*=", text, re.M):
+        text = re.sub(r'^privacy_mode\s*=\s*"[^"]*"', 'privacy_mode = "cloud_first"', text,
+                      count=1, flags=re.M)
+    return text
+
+
+@app.command("use-claude-plan")
+def use_claude_plan(model: str = typer.Option("sonnet", help="sonnet, opus or haiku")) -> None:
+    """Power Vision with your Claude Pro/Max plan through Claude Code (no API key)."""
+    from openvision.ui.console import console
+
+    if not shutil.which("claude"):
+        console.print("[red]Claude Code no está instalado.[/] Instálalo con:\n"
+                      "  curl -fsSL https://claude.ai/install.sh | bash\n"
+                      "y corre [bold]claude[/] una vez para iniciar sesión con tu plan.")
+        raise typer.Exit(1)
+    target = default_config_path()
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        example = Path(__file__).with_name("config.example.toml")
+        target.write_text(example.read_text(encoding="utf-8"), encoding="utf-8")
+    text = target.read_text(encoding="utf-8")
+    new = enable_claude_plan(text, model)
+    if new == text:
+        console.print("Vision ya usa tu plan de Claude.")
+        return
+    target.write_text(new, encoding="utf-8")
+    console.print(f"[green]Listo.[/] Vision usará tu plan de Claude ({model}) a través de "
+                  f"Claude Code. Configuración: {target}\nPruébalo con: [bold]vision app[/]")
+
+
 @app.command("connect-claude")
 def connect_claude() -> None:
     """Show how to add Vision to Claude Desktop and Claude Code."""

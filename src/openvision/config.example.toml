@@ -26,6 +26,12 @@ api_key_env = "ANTHROPIC_API_KEY"
 vision = true
 effort = "medium"                     # low | medium | high | xhigh | max
 
+# Use your Claude Pro or Max plan through Claude Code, no API key (`vision use-claude-plan`):
+# [[llm.providers]]
+# kind = "claude-code"
+# model = "sonnet"                    # sonnet | opus | haiku
+# vision = true
+
 # [[llm.providers]]
 # kind = "openai"                     # any OpenAI-compatible server (OpenRouter, LM Studio...)
 # model = "openrouter/auto"
