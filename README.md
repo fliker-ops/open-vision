@@ -13,6 +13,8 @@ asks before it touches your system, and tells you things before you ask.**
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 ![MCP](https://img.shields.io/badge/MCP-server-8A2BE2)
+
+**[Website, install guide and full tool catalog →](https://fliker-ops.github.io/open-vision/)**
 [![GitHub stars](https://img.shields.io/github/stars/fliker-ops/open-vision?style=social)](https://github.com/fliker-ops/open-vision/stargazers)
 
 **[Install](https://github.com/fliker-ops/open-vision/blob/main/docs/install.md)** · [Español](https://github.com/fliker-ops/open-vision/blob/main/README.es.md) · [Tools](https://github.com/fliker-ops/open-vision/blob/main/docs/tools.md) ·
@@ -55,12 +57,12 @@ The tools, the snake game and the voice check run for real; the model's replies 
 
 ## Install
 
-Needs Python 3.11+ and Git. **Step-by-step guide for Windows, macOS and Linux, with fixes for common problems: [docs/install.md](https://github.com/fliker-ops/open-vision/blob/main/docs/install.md)**
+Needs Python 3.11 to 3.13. **Step-by-step guide for Windows, macOS and Linux, with fixes for common problems: [docs/install.md](https://github.com/fliker-ops/open-vision/blob/main/docs/install.md)**
 
 The short version:
 
 ```bash
-pip install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[all]"
 vision init                          # config + choose the monitor for the eye + health check
 vision voice enroll --owner          # read 6 phrases so Vision learns your voice
 vision listen                        # hands-free: "Vision, make me a snake game in Python"
@@ -71,25 +73,69 @@ Prefer typing? `vision app` opens the HUD window ([see it](#type-instead-of-talk
 **Try it without installing anything** (needs [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-uvx --from "open-vision-ai[claude] @ git+https://github.com/fliker-ops/open-vision" vision chat
+uvx --from "open-vision-ai[claude]" vision chat
 ```
 
 **Give Claude Code eyes and Vision's tools in one line:**
 
 ```bash
-claude mcp add open-vision -- uvx --from "open-vision-ai[mcp] @ git+https://github.com/fliker-ops/open-vision" vision mcp
+claude mcp add open-vision -- uvx --from "open-vision-ai[mcp]" vision mcp
 ```
 
-### Pick your brain
+### Connect a brain
 
-| Option | Setup |
-|---|---|
-| **Claude** (best quality) | `pip install "open-vision-ai[claude] @ git+https://github.com/fliker-ops/open-vision"`, then `ant auth login` or set `ANTHROPIC_API_KEY` |
-| **Local / private** | Install [Ollama](https://ollama.com), then `ollama pull qwen3:8b` and `ollama pull qwen2.5vl:7b` |
-| **Anything else** | Any OpenAI-compatible endpoint (OpenRouter, LM Studio, vLLM…) in `config.toml` |
+Vision needs a model to think with. Pick one; you can set several and Vision falls back
+from one to the next.
 
-Providers are tried in order and fall back automatically. Set
-`privacy_mode = "local_only"` and nothing ever leaves your machine.
+**1. Your Claude Pro or Max plan (no API key).** Vision talks to Claude through
+[Claude Code](https://claude.com/claude-code), using the account you signed in with.
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash   # install Claude Code (Windows: see claude.com/claude-code)
+claude                                           # sign in once with your Claude account, then /exit
+vision use-claude-plan                           # Vision now thinks with your plan (add --model opus for the strongest)
+vision app
+```
+
+Usage counts against your plan's limits, and each answer takes a few seconds longer than
+with the API because Claude Code starts for every step.
+
+**2. Claude with an API key (pay per use).** Create a key at
+[console.anthropic.com](https://console.anthropic.com), then:
+
+```bash
+export ANTHROPIC_API_KEY="sk-ant-..."             # Windows: setx ANTHROPIC_API_KEY "sk-ant-..."
+vision doctor                                    # checks that Claude answers
+```
+
+**3. Free and 100% local with Ollama.** Nothing leaves your computer.
+
+```bash
+# install Ollama from https://ollama.com, then:
+ollama pull qwen3:8b          # the agent
+ollama pull qwen2.5vl:7b      # reads your screen
+```
+
+and in `~/.openvision/config.toml` set `privacy_mode = "local_only"`. An 8 GB GPU or 16 GB of
+RAM is enough for these models; smaller ones such as `qwen3:4b` work on lighter machines.
+
+**4. Other local or hosted servers.** LM Studio, vLLM, llama.cpp server, OpenRouter, or anything
+OpenAI-compatible:
+
+```toml
+[[llm.providers]]
+kind = "openai"
+model = "qwen3-8b"                       # the model name your server shows
+base_url = "http://127.0.0.1:1234/v1"    # LM Studio's default
+# api_key_env = "OPENROUTER_API_KEY"     # only for hosted services
+```
+
+**And the other way around: use Vision from Claude.** With a Claude plan you can also let
+Claude Code drive Vision's tools: `claude mcp add --scope user open-vision -- vision mcp`
+(see [Use Vision from Claude](#use-vision-from-claude)).
+
+Providers are tried in order and fall back automatically. With
+`privacy_mode = "local_only"` nothing ever leaves your machine.
 
 ## What it looks like
 
@@ -281,7 +327,8 @@ Contributions are welcome: read [CONTRIBUTING.md](https://github.com/fliker-ops/
 
 Ideas, not promises. Each one is a good place to help:
 
-- [ ] `pip install open-vision-ai` from PyPI and a listing in the official MCP Registry
+- [x] `pip install open-vision-ai` from PyPI
+- [ ] A listing in the official MCP Registry
 - [ ] One-click installers for Windows and macOS
 - [ ] Wake word and voice packs for more languages (Spanish and English today)
 - [ ] A local web page to browse the audit log, memory and suggestions

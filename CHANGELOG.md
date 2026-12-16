@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Website at https://fliker-ops.github.io/open-vision/ (`site/`, deployed by the Pages
+  workflow): download, ZIP, install guide per OS, specs and the full tool catalog generated
+  by `scripts/gen_site_data.py`. The face accepts `?static=1` for embeds.
 * `kind = "claude-code"` provider and `vision use-claude-plan`: power Vision (including
   `vision app` and voice) with a Claude Pro or Max plan through the Claude Code CLI, no API key.
 * New face, *the core*: a sphere of light grains with tilted orbit rings, replacing the eye

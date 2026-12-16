@@ -12,3 +12,8 @@ build/
 htmlcov/
 .env
 .DS_Store
+
+# Website build copies (made by .github/workflows/pages.yml)
+site/nucleo.html
+site/assets/app.png
+site/assets/social-preview.png

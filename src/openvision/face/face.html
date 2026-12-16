@@ -22,7 +22,7 @@
  *
  * Options: ?transparent=1 (no background) · ?mini=1 (no title, fills the window) ·
  * ?manual=1 (no loop; window.renderAt(seconds, state, level) draws one frame, for video).
- * Live mode polls GET state (relative to this page).
+ * Live mode polls GET state (relative to this page); ?static=1 turns that off (for websites).
  */
 const params = new URLSearchParams(location.search);
 const MANUAL = params.has("manual");
@@ -212,7 +212,7 @@ if (!MANUAL) {
   const start = performance.now();
   const loop = (now) => { const t = (now - start) / 1000; frame(t, t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
-  if (location.protocol.startsWith("http")) {
+  if (location.protocol.startsWith("http") && !params.has("static")) {
     const stateUrl = "state" + (params.get("token") ? "?token=" + encodeURIComponent(params.get("token")) : "");
     setInterval(async () => {
       try {

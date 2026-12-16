@@ -10,7 +10,7 @@ Cinco pasos, unos diez minutos. Funciona en Windows, macOS y Linux.
 | **macOS** | `brew install python@3.12 git` (necesita [Homebrew](https://brew.sh)) |
 | **Linux (Debian/Ubuntu)** | `sudo apt install python3 python3-venv python3-pip git libportaudio2` |
 
-Para comprobar: `python --version` (o `python3 --version`) debe decir 3.11 o más.
+Para comprobar: `python --version` (o `python3 --version`) debe decir 3.11, 3.12 o 3.13. Con Python más nuevo (3.14 en adelante) pueden faltar paquetes de voz ya listos: en Fedora usa `sudo dnf install python3.13` y `python3.13 -m venv .venv`.
 
 ## 2. Instala Open Vision
 
@@ -18,13 +18,13 @@ Para comprobar: `python --version` (o `python3 --version`) debe decir 3.11 o má
 python -m venv vision-env
 # Windows:      vision-env\Scripts\activate
 # macOS/Linux:  source vision-env/bin/activate
-pip install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[all]"
 ```
 
 `[all]` trae voz, pantalla, el ojo, Claude y el servidor MCP. Si solo vas a escribir (sin
 micrófono), `open-vision-ai[claude,screen]` es más liviano.
 
-> ¿Ya usas [uv](https://docs.astral.sh/uv/)? `uv tool install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"` hace los pasos 1 y 2 en una línea.
+> ¿Ya usas [uv](https://docs.astral.sh/uv/)? `uv tool install "open-vision-ai[all]"` hace los pasos 1 y 2 en una línea.
 
 ## 3. Elige el cerebro
 
@@ -69,6 +69,6 @@ vision connect-claude                      # muestra la configuración para Clau
 | No encuentra `git` al instalar | Instala Git (paso 1) |
 | Sin micrófono / `PortAudio library not found` | Linux: `sudo apt install libportaudio2`. Revisa el micrófono en la configuración del sistema |
 | En Linux no abre la ventana del ojo | `sudo apt install python3-gi gir1.2-webkit2-4.1` |
-| Claude dice que falta la key | Abre una terminal nueva después de `setx`, o usa `ant auth login` |
+| Claude dice que falta la key | Abre una terminal nueva después de `setx` |
 
 ¿Sigues atascado? [Abre un issue](https://github.com/fliker-ops/open-vision/issues/new/choose) con lo que muestra `vision doctor`.
