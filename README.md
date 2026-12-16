@@ -1,0 +1,217 @@
+<div align="center">
+
+<img src="docs/assets/vision-eye.png" alt="Open Vision" width="560">
+
+# Open Vision
+
+**A private, voice-locked, screen-aware personal AI assistant that builds software for you,
+asks before it touches your system, and tells you things before you ask.**
+
+[![CI](https://github.com/fliker-ops/open-vision/actions/workflows/ci.yml/badge.svg)](https://github.com/fliker-ops/open-vision/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
+![Tools](https://img.shields.io/badge/tools-178-gold)
+![License](https://img.shields.io/badge/license-Apache--2.0-green)
+![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+
+[English](README.md) · [Español](README.es.md) · [Tools](docs/tools.md) ·
+[Architecture](docs/architecture.md) · [Voice ID](docs/voice-id.md) · [Safety](docs/safety.md)
+
+</div>
+
+---
+
+## Why Open Vision
+
+| | |
+|---|---|
+| 🎙️ **Answers only your voice** | Learns your voiceprint from six phrases. Strangers are rejected *before* their speech is transcribed or sent anywhere. Household members can be enrolled and are told apart from you. |
+| 👁️ **Sees your screen** | "Vision, what's this error?" takes a screenshot and explains it with a vision model. |
+| 🛠️ **Builds things** | "Make me a snake game in Python" → writes the project, checks the imports, **asks before installing** missing packages, **asks before running**, fixes errors it hits. |
+| 🧰 **178 tools** | Git, files, data, math, dates, network, system, notes, habits, weather, translation, images… loaded on demand so even small local models stay sharp. |
+| 💡 **Proactive** | Low battery, low disk, a tool that keeps failing, a project without git: Vision speaks up, and learns which suggestions you ignore. |
+| 🔒 **Safe by design** | Risk-tiered permissions, a recoverable trash, workspace sandbox, secret redaction and an append-only audit log. |
+| 🧠 **Any model** | Claude (Opus 5.5 by default), local models through Ollama, or any OpenAI-compatible server, with automatic fallback and a `local_only` privacy mode. |
+| ✨ **A face** | A living, radiant eye on the monitor you choose that listens, thinks, works and speaks with you. |
+
+<div align="center">
+<img src="docs/assets/vision-states.png" alt="Vision's expressions" width="900">
+<br><sub>idle · listening · thinking · working · speaking · alert</sub>
+</div>
+
+## Quick start
+
+```bash
+pip install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"
+vision init                          # config + choose the monitor for the eye + health check
+vision voice enroll --owner          # read 6 phrases so Vision learns your voice
+vision listen                        # hands-free: "Vision, make me a snake game in Python"
+```
+
+Prefer typing? `vision chat`. One-off? `vision ask "what's the weather in San Salvador?"`.
+
+### Pick your brain
+
+| Option | Setup |
+|---|---|
+| **Claude** (best quality) | `pip install "open-vision[claude] @ git+https://github.com/fliker-ops/open-vision"`, then `ant auth login` or set `ANTHROPIC_API_KEY` |
+| **Local / private** | Install [Ollama](https://ollama.com), then `ollama pull qwen3:8b` and `ollama pull qwen2.5vl:7b` |
+| **Anything else** | Any OpenAI-compatible endpoint (OpenRouter, LM Studio, vLLM…) in `config.toml` |
+
+Providers are tried in order and fall back automatically. Set
+`privacy_mode = "local_only"` and nothing ever leaves your machine.
+
+## What it looks like
+
+```text
+tú › créame un juego de snake en Python
+  ⚙ write_file…
+  📄 ~/VisionWorkspace/snake/snake.py
+  ⚙ check_python_file…
+╭─ 🔐 Install Python packages ─────────────────────── risk: confirm ─╮
+│ snake.py needs: pygame                                              │
+│ $ python -m pip install pygame                                      │
+╰─────────────────────────────────────────────────────────────────────╯
+¿Lo permito? [y/n]: y
+╭─ 🔐 Run generated code ──────────────────────────── risk: confirm ─╮
+│ $ python ~/VisionWorkspace/snake/snake.py                           │
+╰─────────────────────────────────────────────────────────────────────╯
+¿Lo permito? [y/n]: y
+╭─ 👁 Vision ─────────────────────────────────────────────────────────╮
+│ ¡Listo! Tu juego está en snake/snake.py. Usa las flechas para       │
+│ moverte; la serpiente acelera cada 5 manzanas.                      │
+╰─────────────────────────────────────────────────────────────────────╯
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Input
+      MIC[🎙️ Microphone] --> VAD[Voice activity<br/>detection]
+      VAD --> SV{Speaker<br/>verification}
+      SV -- owner --> STT[Whisper STT<br/>offline]
+      SV -- stranger --> DROP[🔇 ignored]
+      STT --> WAKE[Wake word]
+      KB[⌨️ vision chat] --> CORE
+      API[🌐 Local API] --> CORE
+    end
+    WAKE --> CORE[Assistant]
+    CORE --> FAST[Fast path<br/>no model needed]
+    CORE --> AGENT[Agent loop]
+    AGENT <--> ROUTER[LLM router<br/>Claude · Ollama · OpenAI-compatible]
+    AGENT --> SEL[Dynamic tool<br/>selection]
+    SEL --> TOOLS[178 tools]
+    TOOLS --> GATE{Permission<br/>gate}
+    GATE --> AUDIT[(Audit log)]
+    CORE --> MEM[(Local memory<br/>SQLite)]
+    PRO[Proactive engine] --> CORE
+    MEM --> PRO
+    CORE --> FACE[👁️ Face]
+    CORE --> TTS[🔊 Voice]
+```
+
+How a request flows through the agent:
+
+```mermaid
+sequenceDiagram
+    participant U as You
+    participant V as Vision
+    participant M as Model
+    participant T as Tools
+    U->>V: "Make me a snake game"
+    V->>M: request + core tools + matching toolkits
+    M->>T: write_file(snake/snake.py)
+    M->>T: check_python_file → pygame missing
+    T-->>U: 🔐 install pygame?
+    U-->>T: yes
+    M->>T: run_python(snake.py)
+    T-->>U: 🔐 run it?
+    U-->>T: yes
+    M-->>V: "Done! Use the arrow keys…"
+    V-->>U: 🔊 + 👁️ speaking
+```
+
+More in [docs/architecture.md](docs/architecture.md).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `vision init` | Create the config, choose the eye's monitor, run a health check |
+| `vision chat` | Text chat with the eye on screen (`/screen`, `/suggest`, `/memory`, `/audit`) |
+| `vision listen` | Hands-free voice mode with wake word and speaker lock |
+| `vision ask "…"` | One request from the shell or a script |
+| `vision screen "…"` | Ask about what's on your screen |
+| `vision suggest` | Proactive recommendations now |
+| `vision voice enroll/test/list/remove` | Manage voiceprints |
+| `vision face show/setup/set/monitors` | Show the eye, move it to another monitor, resize it |
+| `vision serve` | Local HTTP API on 127.0.0.1 with a bearer token |
+| `vision doctor` | Check models, audio, screen capture and extras |
+
+## How it compares
+
+Open Vision was inspired by two great projects: Stanford's
+[OpenJarvis](https://scalingintelligence.stanford.edu/blogs/openjarvis) (a local-first
+framework for personal agents) and
+[OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (a Windows voice assistant
+with voice ID). It is an independent, original implementation that aims to combine their best
+ideas in one cross-platform assistant.
+
+| Capability | Open Vision |
+|---|---|
+| Owner-only voice (speaker verification) | ✅ calibrated per person, multi-user, adaptive, rejects before transcription |
+| Offline wake word + speech-to-text | ✅ fuzzy wake word, faster-whisper |
+| Screen understanding | ✅ any vision model (Claude, Qwen-VL via Ollama…) |
+| Build & run code with consent | ✅ dependency detection → install prompt → run prompt → self-repair |
+| Install missing system programs | ✅ winget / Homebrew / apt, always asked |
+| Local-first with cloud fallback | ✅ `local_first`, `local_only`, `cloud_first` |
+| Tools | ✅ 178, dynamically loaded, plugin entry points |
+| Proactive suggestions that learn | ✅ rules + optional model ideas, muted when you dismiss them |
+| Animated face on the monitor you pick | ✅ |
+| Safety | ✅ risk tiers, audit log, redaction, workspace sandbox, recoverable trash |
+| Platforms | ✅ Windows, macOS, Linux |
+
+## Extend it
+
+Any Python package can add tools:
+
+```python
+# my_vision_plugin.py
+from openvision.safety.permissions import Risk
+
+def register(registry):
+    @registry.tool(risk=Risk.SAFE)
+    def coin_flip(ctx) -> str:
+        """Flip a coin."""
+        import random
+        return random.choice(["heads", "tails"])
+```
+
+```toml
+[project.entry-points."openvision.plugins"]
+coin = "my_vision_plugin:register"
+```
+
+See [docs/plugins.md](docs/plugins.md) and [examples/](examples/).
+
+## Privacy
+
+* Voiceprints are stored as numbers in `~/.openvision/voiceprints`; **raw audio is never saved**.
+* Speech from anyone who isn't you is discarded before transcription.
+* Memory, notes, tasks and the audit log are a local SQLite file and JSON Lines.
+* Secrets (API keys, tokens, passwords, card numbers) are redacted before reaching a model.
+
+## Development
+
+```bash
+git clone https://github.com/fliker-ops/open-vision && cd open-vision
+pip install -e ".[dev]"
+pytest            # 60+ tests, no network or microphone needed
+ruff check .
+```
+
+Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[Apache 2.0](LICENSE) © fliker-ops

@@ -1,0 +1,20 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you ask Vision to do, and what did it do instead?
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `vision doctor`
+      render: text
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and Python version

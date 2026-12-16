@@ -1,0 +1,64 @@
+# Open Vision configuration — copy to ~/.openvision/config.toml (`vision init` does it).
+# Every key can be overridden with an env var: OPENVISION_<SECTION>__<KEY>, e.g.
+#   OPENVISION_LLM__PRIVACY_MODE=local_only
+
+user_name = "Onofre"
+assistant_name = "Vision"
+language = "es"                       # es | en | pt | fr ...
+workspace = "~/VisionWorkspace"       # every file Vision creates lives here
+
+[llm]
+# local_first: try local models first, then cloud · local_only: never leave the machine
+# cloud_first: best quality first
+privacy_mode = "local_first"
+max_tool_steps = 12
+
+# Providers are tried in order (after applying privacy_mode); the first that answers wins.
+[[llm.providers]]
+kind = "ollama"
+model = "qwen3:8b"
+base_url = "http://127.0.0.1:11434"
+
+[[llm.providers]]
+kind = "anthropic"                    # Claude — run `ant auth login` or set ANTHROPIC_API_KEY
+model = "claude-opus-5-5"
+api_key_env = "ANTHROPIC_API_KEY"
+vision = true
+effort = "medium"                     # low | medium | high | xhigh | max
+
+# [[llm.providers]]
+# kind = "openai"                     # any OpenAI-compatible server (OpenRouter, LM Studio...)
+# model = "openrouter/auto"
+# base_url = "https://openrouter.ai/api/v1"
+# api_key_env = "OPENROUTER_API_KEY"
+
+[[llm.vision_providers]]
+kind = "ollama"
+model = "qwen2.5vl:7b"
+vision = true
+base_url = "http://127.0.0.1:11434"
+
+[voice]
+wake_words = ["vision", "visión", "hey vision", "oye visión"]
+require_wake_word = true
+speaker_lock = true                   # only the enrolled owner can give orders
+encoder = "auto"                      # auto | ecapa | mfcc
+min_enroll_samples = 6
+adaptive_update = true                # profile improves with confidently verified speech
+stt_model = "small"                   # tiny | base | small | medium | large-v3
+# language = "es"                     # omit to auto-detect
+tts_enabled = true
+tts_rate = 185
+
+[safety]
+confirm_installs = true
+confirm_code_execution = true
+allow_shell = false                   # arbitrary shell commands (always confirmed when on)
+redact_secrets = true
+run_timeout_seconds = 60
+
+[proactive]
+enabled = true
+interval_minutes = 30
+quiet_hours = [23, 7]
+use_llm = true

@@ -1,0 +1,15 @@
+name: Feature or tool request
+description: Suggest a new capability or tool
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Vision be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example of how you'd ask for it
+      placeholder: '"Vision, ..."'

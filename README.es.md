@@ -1,0 +1,105 @@
+<div align="center">
+
+<img src="docs/assets/vision-eye.png" alt="Open Vision" width="560">
+
+# Open Vision
+
+**Un asistente personal de IA privado, que solo obedece tu voz, ve tu pantalla, crea
+software por ti, pide permiso antes de tocar tu sistema y te avisa de cosas antes de que
+preguntes.**
+
+[English](README.md) · [Español](README.es.md) · [Herramientas](docs/tools.md) ·
+[Arquitectura](docs/architecture.md) · [Reconocimiento de voz](docs/voice-id.md) ·
+[Seguridad](docs/safety.md)
+
+</div>
+
+---
+
+## Qué hace
+
+* 🎙️ **Solo responde a tu voz.** Aprende tu huella de voz leyendo 6 frases. Si habla otra
+  persona, la ignora antes de transcribir o enviar nada. Puedes registrar a tu familia y
+  Visión los distingue de ti.
+* 👁️ **Ve tu pantalla.** "Visión, ¿qué es este error?" toma una captura y te lo explica.
+* 🛠️ **Crea cosas.** "Créame un juego de snake en Python": escribe el proyecto, revisa las
+  librerías, **te pregunta antes de instalar** lo que falte, **te pregunta antes de ejecutarlo**
+  y corrige los errores que encuentre.
+* 🧰 **178 herramientas**: git, archivos, datos, matemáticas, fechas, red, sistema, notas,
+  hábitos, clima, traducción, imágenes… Se cargan según lo que pidas, así hasta un modelo
+  local pequeño trabaja bien.
+* 💡 **Proactivo.** Batería baja, poco disco, algo que sigue fallando, un proyecto sin git:
+  Visión te avisa, y aprende qué sugerencias ignoras.
+* 🔒 **Seguro.** Permisos por nivel de riesgo, papelera recuperable, carpeta de trabajo
+  aislada, ocultación de contraseñas y claves, y un registro de auditoría.
+* 🧠 **Cualquier modelo.** Claude (Opus 5.5 por defecto), modelos locales con Ollama, o
+  cualquier servidor compatible con OpenAI. Si uno falla, usa el siguiente. Con
+  `local_only` nada sale de tu computadora.
+* ✨ **Tiene cara.** Un ojo radiante y animado en el monitor que elijas, que escucha, piensa,
+  trabaja y habla contigo.
+
+## Instalación
+
+```bash
+pip install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"
+vision init                          # configuración + elegir monitor del ojo + revisión
+vision voice enroll --owner          # lee 6 frases para que Visión aprenda tu voz
+vision listen                        # manos libres: "Visión, créame un juego de snake"
+```
+
+¿Prefieres escribir? `vision chat`. ¿Una sola orden? `vision ask "¿cómo está el clima en San
+Salvador?"`.
+
+### Conectar Claude
+
+```bash
+pip install "open-vision[claude] @ git+https://github.com/fliker-ops/open-vision"
+ant auth login            # o define la variable ANTHROPIC_API_KEY
+```
+
+### Modo 100 % local
+
+Instala [Ollama](https://ollama.com), luego `ollama pull qwen3:8b` y
+`ollama pull qwen2.5vl:7b`, y pon `privacy_mode = "local_only"` en
+`~/.openvision/config.toml`.
+
+## La cara de Visión
+
+La primera vez que ejecutas `vision init`, Visión te pregunta **en qué monitor** debe aparecer,
+en qué posición y de qué tamaño. Puedes cambiarlo cuando quieras:
+
+```bash
+vision face monitors                      # ver monitores conectados
+vision face setup                         # volver a elegir con el asistente
+vision face set --monitor 2 --position center --size 560
+vision face show --demo                   # ver todas las expresiones
+```
+
+Expresiones: reposo (dorado), escuchando (cian), pensando (violeta), trabajando (verde),
+hablando (pulsos de luz) y atención (rojo).
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `vision init` | Crea la configuración, elige el monitor del ojo y revisa todo |
+| `vision chat` | Chat de texto con el ojo en pantalla (`/screen`, `/suggest`, `/memory`, `/audit`) |
+| `vision listen` | Modo voz con palabra de activación y bloqueo por voz |
+| `vision ask "…"` | Una orden desde la terminal |
+| `vision screen "…"` | Pregunta sobre lo que hay en tu pantalla |
+| `vision suggest` | Recomendaciones ahora |
+| `vision voice enroll/test/list/remove` | Gestionar huellas de voz |
+| `vision face show/setup/set/monitors` | Mostrar el ojo, cambiarlo de monitor o de tamaño |
+| `vision serve` | API local en 127.0.0.1 con token |
+| `vision doctor` | Revisa modelos, audio, captura de pantalla y extras |
+
+## Privacidad
+
+* Las huellas de voz se guardan como números; **el audio nunca se guarda**.
+* La voz de otras personas se descarta antes de transcribirse.
+* Memoria, notas, tareas y auditoría viven en tu computadora.
+* Las claves, tokens y contraseñas se ocultan antes de llegar a un modelo.
+
+## Licencia
+
+[Apache 2.0](LICENSE) © fliker-ops

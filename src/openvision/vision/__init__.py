@@ -1,0 +1,3 @@
+from openvision.vision.screen import capture_screen
+
+__all__ = ["capture_screen"]

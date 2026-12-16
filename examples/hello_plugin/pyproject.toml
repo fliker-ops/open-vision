@@ -1,0 +1,11 @@
+[project]
+name = "vision-hello-plugin"
+version = "0.1.0"
+dependencies = ["open-vision"]
+
+[project.entry-points."openvision.plugins"]
+hello = "vision_hello_plugin:register"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
