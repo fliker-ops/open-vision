@@ -15,7 +15,7 @@ asks before it touches your system, and tells you things before you ask.**
 ![MCP](https://img.shields.io/badge/MCP-server-8A2BE2)
 [![GitHub stars](https://img.shields.io/github/stars/fliker-ops/open-vision?style=social)](https://github.com/fliker-ops/open-vision/stargazers)
 
-[Español](https://github.com/fliker-ops/open-vision/blob/main/README.es.md) · [Tools](https://github.com/fliker-ops/open-vision/blob/main/docs/tools.md) ·
+**[Install](https://github.com/fliker-ops/open-vision/blob/main/docs/install.md)** · [Español](https://github.com/fliker-ops/open-vision/blob/main/README.es.md) · [Tools](https://github.com/fliker-ops/open-vision/blob/main/docs/tools.md) ·
 [Architecture](https://github.com/fliker-ops/open-vision/blob/main/docs/architecture.md) · [Voice ID](https://github.com/fliker-ops/open-vision/blob/main/docs/voice-id.md) · [Safety](https://github.com/fliker-ops/open-vision/blob/main/docs/safety.md)
 
 </div>
@@ -52,7 +52,11 @@ The tools, the snake game and the voice check run for real; the model's replies 
 <br><sub>idle · listening · thinking · working · speaking · alert</sub>
 </div>
 
-## Quick start
+## Install
+
+Needs Python 3.11+ and Git. **Step-by-step guide for Windows, macOS and Linux, with fixes for common problems: [docs/install.md](https://github.com/fliker-ops/open-vision/blob/main/docs/install.md)**
+
+The short version:
 
 ```bash
 pip install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"

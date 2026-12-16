@@ -8,7 +8,7 @@
 software por ti, pide permiso antes de tocar tu sistema y te avisa de cosas antes de que
 preguntes.**
 
-[English](README.md) · [Español](README.es.md) · [Herramientas](docs/tools.md) ·
+**[Instalar](docs/instalar.md)** · [English](README.md) · [Español](README.es.md) · [Herramientas](docs/tools.md) ·
 [Arquitectura](docs/architecture.md) · [Reconocimiento de voz](docs/voice-id.md) ·
 [Seguridad](docs/safety.md)
 
@@ -51,6 +51,10 @@ Las herramientas, el snake y la verificación de voz se ejecutaron de verdad; la
   trabaja y habla contigo.
 
 ## Instalación
+
+Necesitas Python 3.11 o más y Git. **Guía paso a paso para Windows, macOS y Linux, con soluciones a los problemas comunes: [docs/instalar.md](docs/instalar.md)**
+
+La versión corta:
 
 ```bash
 pip install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"
