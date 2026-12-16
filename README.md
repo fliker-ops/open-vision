@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/vision-eye.png" alt="Open Vision" width="560">
+<img src="https://raw.githubusercontent.com/fliker-ops/open-vision/main/docs/assets/vision-eye.png" alt="Open Vision" width="560">
 
 # Open Vision
 
@@ -12,17 +12,21 @@ asks before it touches your system, and tells you things before you ask.**
 ![Tools](https://img.shields.io/badge/tools-178-gold)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+![MCP](https://img.shields.io/badge/MCP-server-8A2BE2)
+[![GitHub stars](https://img.shields.io/github/stars/fliker-ops/open-vision?style=social)](https://github.com/fliker-ops/open-vision/stargazers)
 
-[English](README.md) · [Español](README.es.md) · [Tools](docs/tools.md) ·
-[Architecture](docs/architecture.md) · [Voice ID](docs/voice-id.md) · [Safety](docs/safety.md)
+[Español](https://github.com/fliker-ops/open-vision/blob/main/README.es.md) · [Tools](https://github.com/fliker-ops/open-vision/blob/main/docs/tools.md) ·
+[Architecture](https://github.com/fliker-ops/open-vision/blob/main/docs/architecture.md) · [Voice ID](https://github.com/fliker-ops/open-vision/blob/main/docs/voice-id.md) · [Safety](https://github.com/fliker-ops/open-vision/blob/main/docs/safety.md)
 
 </div>
+
+<!-- mcp-name: io.github.fliker-ops/open-vision -->
 
 ## See it in action
 
 <div align="center">
-<a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" alt="Open Vision demo: the eye, a snake game it wrote and ran, reading the screen, and tools" width="720"></a>
-<br><sub>▶ <a href="docs/assets/demo.mp4"><b>Watch the full 3-minute demo</b></a> (Spanish): voice lock, first-run monitor setup,
+<a href="https://github.com/fliker-ops/open-vision/blob/main/docs/assets/demo.mp4"><img src="https://raw.githubusercontent.com/fliker-ops/open-vision/main/docs/assets/demo.gif" alt="Open Vision demo: the eye, a snake game it wrote and ran, reading the screen, and tools" width="720"></a>
+<br><sub>▶ <a href="https://github.com/fliker-ops/open-vision/blob/main/docs/assets/demo.mp4"><b>Watch the full 3-minute demo</b></a> (Spanish): voice lock, first-run monitor setup,
 building and running a snake game, reading the screen, 178 tools, proactive tips, safety and Claude.<br>
 The tools, the snake game and the voice check run for real; the model's replies are scripted and the terminal is a rendered replay.</sub>
 </div>
@@ -44,7 +48,7 @@ The tools, the snake game and the voice check run for real; the model's replies 
 | ✨ **A face** | A living, radiant eye on the monitor you choose that listens, thinks, works and speaks with you. |
 
 <div align="center">
-<img src="docs/assets/vision-states.png" alt="Vision's expressions" width="900">
+<img src="https://raw.githubusercontent.com/fliker-ops/open-vision/main/docs/assets/vision-states.png" alt="Vision's expressions" width="900">
 <br><sub>idle · listening · thinking · working · speaking · alert</sub>
 </div>
 
@@ -58,6 +62,18 @@ vision listen                        # hands-free: "Vision, make me a snake game
 ```
 
 Prefer typing? `vision chat`. One-off? `vision ask "what's the weather in San Salvador?"`.
+
+**Try it without installing anything** (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+uvx --from "open-vision[claude] @ git+https://github.com/fliker-ops/open-vision" vision chat
+```
+
+**Give Claude Code eyes and Vision's tools in one line:**
+
+```bash
+claude mcp add open-vision -- uvx --from "open-vision[mcp] @ git+https://github.com/fliker-ops/open-vision" vision mcp
+```
 
 ### Pick your brain
 
@@ -141,7 +157,7 @@ sequenceDiagram
     V-->>U: 🔊 + 👁️ speaking
 ```
 
-More in [docs/architecture.md](docs/architecture.md).
+More in [docs/architecture.md](https://github.com/fliker-ops/open-vision/blob/main/docs/architecture.md).
 
 ## Commands
 
@@ -194,13 +210,13 @@ Vision plugs into Claude two ways, and they work together:
    claude mcp add open-vision -- vision mcp      # Claude Code
    vision connect-claude                         # prints the Claude Desktop config for you
    ```
-2. **Claude skill.** [`integrations/claude-skill/open-vision`](integrations/claude-skill/open-vision/SKILL.md)
+2. **Claude skill.** [`integrations/claude-skill/open-vision`](https://github.com/fliker-ops/open-vision/blob/main/integrations/claude-skill/open-vision/SKILL.md)
    teaches Claude when to reach for Vision and how to use it safely (look at the screen
    first, build in the workspace, ask before installing). Copy the folder to
    `~/.claude/skills/` for Claude Code, or zip it and upload it under Skills in the Claude app.
 
 Shell and process-killing tools stay hidden unless you pass `--allow-dangerous` *and* set
-`safety.allow_shell`. Every call lands in Vision's audit log. Details in [docs/claude.md](docs/claude.md).
+`safety.allow_shell`. Every call lands in Vision's audit log. Details in [docs/claude.md](https://github.com/fliker-ops/open-vision/blob/main/docs/claude.md).
 
 ## Extend it
 
@@ -223,7 +239,7 @@ def register(registry):
 coin = "my_vision_plugin:register"
 ```
 
-See [docs/plugins.md](docs/plugins.md) and [examples/](examples/).
+See [docs/plugins.md](https://github.com/fliker-ops/open-vision/blob/main/docs/plugins.md) and [examples/](https://github.com/fliker-ops/open-vision/tree/main/examples).
 
 ## Privacy
 
@@ -241,8 +257,27 @@ pytest            # 60+ tests, no network or microphone needed
 ruff check .
 ```
 
-Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome: read [CONTRIBUTING.md](https://github.com/fliker-ops/open-vision/blob/main/CONTRIBUTING.md).
+
+## Roadmap
+
+Ideas, not promises. Each one is a good place to help:
+
+- [ ] `pip install open-vision` from PyPI and a listing in the official MCP Registry
+- [ ] One-click installers for Windows and macOS
+- [ ] Wake word and voice packs for more languages (Spanish and English today)
+- [ ] A local web page to browse the audit log, memory and suggestions
+- [ ] Smart-home toolkit (Home Assistant)
+- [ ] Benchmarks: which local models handle Vision's tools best
+
+## Community
+
+* ⭐ **Star the repo** if Vision is useful to you: it is how other people find it.
+* 🐛 Found a bug or have an idea? [Open an issue](https://github.com/fliker-ops/open-vision/issues/new/choose).
+* 🧩 New here? Look for [`good first issue`](https://github.com/fliker-ops/open-vision/labels/good%20first%20issue)
+  or add a tool: it is one typed Python function ([how](https://github.com/fliker-ops/open-vision/blob/main/CONTRIBUTING.md#adding-a-tool)).
+* 🎬 Made something with Vision? Share it and tag the repo; we love seeing it.
 
 ## License
 
-[Apache 2.0](LICENSE) © fliker-ops
+[Apache 2.0](https://github.com/fliker-ops/open-vision/blob/main/LICENSE) © fliker-ops

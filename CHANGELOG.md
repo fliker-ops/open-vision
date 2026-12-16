@@ -17,3 +17,8 @@ First public release.
 * Local HTTP API, plugin entry points.
 * Claude integration: `vision mcp` MCP server (all tools plus `screenshot`),
   `vision connect-claude`, the eye reacting to Claude's tool calls, and a Claude skill in `integrations/claude-skill/open-vision`.
+* `open-vision` command alias, so `uvx open-vision` works once the package is on PyPI.
+* Release workflow that publishes to PyPI with Trusted Publishing when a GitHub release is created.
+* `server.json` for the official MCP Registry.
+* README: one-line `uvx` try-out and Claude Code setup, absolute links so the PyPI page renders,
+  roadmap and community sections, social preview image.

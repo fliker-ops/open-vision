@@ -11,7 +11,8 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "fliker-ops" }]
-keywords = ["assistant", "ai", "llm", "voice", "speaker-verification", "agent", "ollama", "claude"]
+keywords = ["assistant", "ai", "llm", "voice", "speaker-verification", "agent", "ollama", "claude",
+            "mcp", "mcp-server", "voice-assistant", "local-llm", "screen-reader", "jarvis"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
@@ -46,12 +47,18 @@ dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.10"]
 
 [project.scripts]
 vision = "openvision.cli:app"
+open-vision = "openvision.cli:app"
 
 [project.entry-points."openvision.plugins"]
 
 [project.urls]
 Homepage = "https://github.com/fliker-ops/open-vision"
 Issues = "https://github.com/fliker-ops/open-vision/issues"
+Documentation = "https://github.com/fliker-ops/open-vision/tree/main/docs"
+Changelog = "https://github.com/fliker-ops/open-vision/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.sdist]
+exclude = ["docs/assets"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/openvision"]
