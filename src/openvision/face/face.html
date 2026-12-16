@@ -28,7 +28,10 @@ const params = new URLSearchParams(location.search);
 const MANUAL = params.has("manual");
 const MINI = params.has("mini");
 const TRANSPARENT = params.has("transparent");
-if (TRANSPARENT) document.body.classList.add("transparent");
+if (TRANSPARENT) {
+  document.body.classList.add("transparent");
+  document.documentElement.style.background = "transparent";
+}
 
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
