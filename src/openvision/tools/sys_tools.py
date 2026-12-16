@@ -24,7 +24,7 @@ def _psutil():  # type: ignore[no-untyped-def]
 
         return psutil
     except ImportError as exc:
-        raise ToolError("Install system extras: pip install 'open-vision[system]'") from exc
+        raise ToolError("Install system extras: pip install 'open-vision-ai[system]'") from exc
 
 
 def register(reg: ToolRegistry) -> None:

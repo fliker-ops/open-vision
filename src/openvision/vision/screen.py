@@ -13,7 +13,7 @@ def capture_screen(monitor: int = 1, max_side: int = MAX_SIDE) -> bytes:
         import mss
         from PIL import Image
     except ImportError as exc:  # pragma: no cover - optional dependency
-        raise RuntimeError("Screen capture needs: pip install 'open-vision[screen]'") from exc
+        raise RuntimeError("Screen capture needs: pip install 'open-vision-ai[screen]'") from exc
     factory = getattr(mss, "MSS", None) or mss.mss  # mss >= 10 renamed the class
     with factory() as sct:
         monitors = sct.monitors

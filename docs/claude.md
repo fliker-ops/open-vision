@@ -11,7 +11,7 @@ and eyes on your computer.
 ## 1. Install
 
 ```bash
-pip install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"
 vision init
 ```
 

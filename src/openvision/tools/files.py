@@ -23,6 +23,15 @@ def resolve_in_workspace(ctx: ToolContext, path: str) -> Path:
     return target
 
 
+def _looks_like_entry_point(target: Path, content: str, current: Path | None) -> bool:
+    """A new .py file becomes "the program" unless it is a helper module next to it."""
+    if target.suffix != ".py":
+        return False
+    if "__main__" in content or target.stem in {"main", "app", target.parent.name}:
+        return True
+    return current is None or current.parent != target.parent
+
+
 def register(reg: ToolRegistry) -> None:
     @reg.tool(risk=Risk.SAFE)
     def write_file(ctx: ToolContext, path: str, content: str, overwrite: bool = False) -> str:
@@ -42,6 +51,8 @@ def register(reg: ToolRegistry) -> None:
             raise ToolError("User declined to overwrite the file")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
+        if _looks_like_entry_point(target, content, ctx.last_program):
+            ctx.remember_program(target)
         ctx.emit("file_written", path=str(target))
         return f"Wrote {len(content)} chars to {target}"
 

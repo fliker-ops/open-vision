@@ -1,6 +1,6 @@
 """Show the face in a frameless, always-on-top window on the chosen monitor.
 
-Uses pywebview (``pip install 'open-vision[face]'``) for a borderless transparent window;
+Uses pywebview (``pip install 'open-vision-ai[face]'``) for a borderless transparent window;
 falls back to opening the face in the default browser.
 """
 

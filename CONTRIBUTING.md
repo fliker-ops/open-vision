@@ -11,6 +11,13 @@ pip install -e ".[dev]"
 pytest && ruff check .
 ```
 
+## Where to start
+
+* Issues labelled [`good first issue`](https://github.com/fliker-ops/open-vision/labels/good%20first%20issue)
+  are small and come with pointers to the code.
+* The [Roadmap](README.md#roadmap) lists bigger ideas. Open an issue first so we can agree on the shape.
+* Spanish or English, both are welcome in issues and pull requests.
+
 ## Adding a tool
 
 1. Pick the toolkit module in `src/openvision/tools/` (or create one and add it to

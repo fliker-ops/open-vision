@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vision</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #020206; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04050a; }
   body.transparent { background: transparent; }
   canvas { display: block; width: 100vw; height: 100vh; }
 </style>
@@ -14,18 +14,24 @@
 <canvas id="c"></canvas>
 <script>
 /*
- * Open Vision — the face.
- * A radiant eye inside a halo of lightning arrows. Everything is procedural (no images),
- * so it stays sharp on any monitor size. States: idle, listening, thinking, working,
- * speaking, alert, sleeping.
+ * Open Vision — the face: "el Núcleo".
+ * A sphere of light made of thousands of grains around a bright core, with satellites on
+ * tilted orbits. It turns slowly when idle, swells with your voice when listening, swirls
+ * while thinking, spins its orbits while working, pulses when speaking and glows red when it
+ * needs your permission. Everything is procedural, so it stays sharp at any size.
  *
- * Live mode polls GET /state on the local face server. Manual mode (?manual=1) exposes
- * window.renderAt(seconds, state, level) for deterministic video rendering.
+ * Options: ?transparent=1 (no background) · ?mini=1 (no title, fills the window) ·
+ * ?manual=1 (no loop; window.renderAt(seconds, state, level) draws one frame, for video).
+ * Live mode polls GET state (relative to this page).
  */
 const params = new URLSearchParams(location.search);
 const MANUAL = params.has("manual");
-if (params.has("transparent")) document.body.classList.add("transparent");
+const MINI = params.has("mini");
 const TRANSPARENT = params.has("transparent");
+if (TRANSPARENT) {
+  document.body.classList.add("transparent");
+  document.documentElement.style.background = "transparent";
+}
 
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
@@ -38,402 +44,160 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
-// ---------------------------------------------------------------- palette per state
+// a: main colour, b: second colour (depth), spin: sphere turn speed, orbit: satellite speed,
+// swirl: how much grains wander, swell: sphere size
 const STATES = {
-  idle:      { core: [255, 214, 140], glow: [255, 170, 60],  energy: 0.35, spin: 0.02, label: "" },
-  listening: { core: [150, 240, 255], glow: [40, 190, 255],  energy: 0.75, spin: 0.05, label: "escuchando" },
-  thinking:  { core: [215, 190, 255], glow: [150, 90, 255],  energy: 0.9,  spin: 0.22, label: "pensando" },
-  working:   { core: [190, 255, 220], glow: [40, 230, 160],  energy: 0.85, spin: 0.12, label: "trabajando" },
-  speaking:  { core: [255, 236, 200], glow: [255, 190, 90],  energy: 0.7,  spin: 0.04, label: "" },
-  alert:     { core: [255, 190, 170], glow: [255, 60, 60],   energy: 1.0,  spin: 0.08, label: "atención" },
-  sleeping:  { core: [140, 150, 190], glow: [60, 70, 140],   energy: 0.08, spin: 0.005, label: "" },
+  idle:      { a: [120, 196, 255], b: [168, 128, 255], energy: 0.45, spin: 0.22, orbit: 0.5, swirl: 0.05, swell: 1.0,  label: "" },
+  listening: { a: [96, 226, 255],  b: [120, 170, 255], energy: 0.8,  spin: 0.3,  orbit: 0.7, swirl: 0.08, swell: 1.08, label: "escuchando" },
+  thinking:  { a: [178, 140, 255], b: [110, 120, 255], energy: 0.95, spin: 0.9,  orbit: 1.4, swirl: 0.22, swell: 0.96, label: "pensando" },
+  working:   { a: [96, 232, 196],  b: [100, 170, 255], energy: 0.9,  spin: 0.6,  orbit: 2.2, swirl: 0.12, swell: 1.0,  label: "trabajando" },
+  speaking:  { a: [150, 210, 255], b: [190, 150, 255], energy: 0.85, spin: 0.35, orbit: 0.8, swirl: 0.07, swell: 1.03, label: "" },
+  alert:     { a: [255, 120, 110], b: [255, 70, 140],  energy: 1.0,  spin: 0.4,  orbit: 1.0, swirl: 0.1,  swell: 1.04, label: "atención" },
+  sleeping:  { a: [90, 110, 170],  b: [80, 80, 150],   energy: 0.12, spin: 0.05, orbit: 0.1, swirl: 0.02, swell: 0.9,  label: "" },
 };
+const NUM = ["energy", "spin", "orbit", "swirl", "swell"];
 const lerp = (a, b, t) => a + (b - a) * t;
 const mix = (c1, c2, t) => c1.map((v, i) => lerp(v, c2[i], t));
 const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const TAU = Math.PI * 2;
 
-// smoothly blended visual state
-const vis = { core: STATES.idle.core.slice(), glow: STATES.idle.glow.slice(), energy: 0.35,
-              spin: 0.02, level: 0, angle: 0 };
+const vis = { a: STATES.idle.a.slice(), b: STATES.idle.b.slice(), level: 0, rot: 0, orbitT: 0 };
+for (const k of NUM) vis[k] = STATES.idle[k];
 let targetState = "idle", targetLevel = 0, label = "";
 
-// deterministic pseudo-random
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-
-// ---------------------------------------------------------------- stars / particles
-const R0 = rng(7);
-const stars = Array.from({ length: 260 }, () => ({
-  a: R0() * Math.PI * 2, d: 0.2 + R0() * 1.4, s: 0.3 + R0() * 1.4, tw: R0() * 6.28, sp: 0.02 + R0() * 0.08,
-}));
-const motes = Array.from({ length: 90 }, () => ({ a: R0() * 6.28, r: R0(), sp: 0.05 + R0() * 0.2, s: R0() }));
-
-// ---------------------------------------------------------------- lightning rays
-const RAYS = 24;
-const rayShapes = Array.from({ length: RAYS }, (_, i) => {
-  const r = rng(100 + i);
-  const long = i % 2 === 0;
-  return {
-    long,
-    len: long ? 1.0 : 0.72 + r() * 0.1,
-    zig: [0.28 + r() * 0.06, 0.48 + r() * 0.06, 0.66 + r() * 0.06],
-    amp: 0.09 + r() * 0.05,
-    dir: r() > 0.5 ? 1 : -1,
-    phase: r() * 6.28,
-  };
+const R0 = rng(3);
+const GRAINS = Array.from({ length: 3400 }, () => {
+  const u = R0() * 2 - 1;
+  return { u, th: R0() * TAU, sp: 0.5 + R0(), rad: 0.8 + 0.22 * Math.pow(R0(), 3),
+           ph: R0() * TAU, size: 0.7 + R0() * 1.1 };
 });
+const ORBITS = Array.from({ length: 5 }, (_, k) => ({
+  tilt: k * 0.63 + 0.3, r: 1.25 + k * 0.09, dir: k % 2 ? 1 : -1, ph: k * 1.7, b: k % 2 === 1,
+}));
 
-function rayPolygon(shape, L, w0, jitter, t) {
-  // centreline zig-zag in local coordinates (x outward, y lateral)
-  const pts = [[0, 0]];
-  const a = shape.amp * L * shape.dir;
-  const j = (k) => jitter * Math.sin(t * 23 + k * 7.1 + shape.phase) * L * 0.04;
-  pts.push([shape.zig[0] * L, a + j(1)]);
-  pts.push([shape.zig[1] * L - 0.04 * L, -a * 0.8 + j(2)]);
-  pts.push([shape.zig[2] * L, a * 0.6 + j(3)]);
-  pts.push([0.86 * L, 0]);
-  // tapered outline
-  const left = [], right = [];
-  for (let k = 0; k < pts.length; k++) {
-    const p = pts[k], q = pts[Math.min(k + 1, pts.length - 1)], o = pts[Math.max(k - 1, 0)];
-    const dx = q[0] - o[0], dy = q[1] - o[1], n = Math.hypot(dx, dy) || 1;
-    const w = lerp(w0, w0 * 0.22, k / (pts.length - 1));
-    left.push([p[0] - dy / n * w, p[1] + dx / n * w]);
-    right.push([p[0] + dy / n * w, p[1] - dx / n * w]);
-  }
-  return { left, right, tip: pts[pts.length - 1], L };
+function drawBackground(cx, cy, R) {
+  if (TRANSPARENT) { ctx.clearRect(0, 0, W, H); return; }
+  ctx.fillStyle = "#04050a";
+  ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(W, H) * 0.75);
+  g.addColorStop(0, rgba(vis.a, 0.12 + 0.08 * vis.energy));
+  g.addColorStop(0.4, rgba(vis.b, 0.035));
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
 }
 
-function drawRays(cx, cy, R, t, intro) {
-  const e = vis.energy;
-  for (let i = 0; i < RAYS; i++) {
-    const s = rayShapes[i];
-    const appear = clamp((intro - 0.45 - i * 0.012) / 0.35);
-    if (appear <= 0) continue;
-    const ang = vis.angle + i / RAYS * Math.PI * 2;
-    const breathe = 1 + 0.05 * Math.sin(t * 1.6 + i * 0.7) + e * 0.08 * Math.sin(t * 5 + i);
-    const L = R * 0.95 * s.len * breathe * ease(appear) * (1 + vis.level * 0.25);
-    const base = R * 1.06;
-    const w0 = R * (s.long ? 0.085 : 0.07);
-    const poly = rayPolygon(s, L, w0, e > 0.8 ? 1 : e * 0.4, t);
-    ctx.save();
-    ctx.translate(cx + Math.cos(ang) * base, cy + Math.sin(ang) * base);
-    ctx.rotate(ang);
-    ctx.beginPath();
-    ctx.moveTo(...poly.left[0]);
-    poly.left.forEach(p => ctx.lineTo(...p));
-    // arrowhead
-    const tip = poly.tip, hw = w0 * 1.7, hl = R * 0.16;
-    ctx.lineTo(tip[0], tip[1] - hw);
-    ctx.lineTo(tip[0] + hl, tip[1]);
-    ctx.lineTo(tip[0], tip[1] + hw);
-    for (let k = poly.right.length - 1; k >= 0; k--) ctx.lineTo(...poly.right[k]);
-    ctx.closePath();
-    const g = ctx.createLinearGradient(0, 0, tip[0] + hl, 0);
-    g.addColorStop(0, rgba(vis.core, 0.95 * appear));
-    g.addColorStop(0.6, rgba(mix(vis.core, vis.glow, 0.5), 0.85 * appear));
-    g.addColorStop(1, rgba(vis.glow, 0.9 * appear));
-    ctx.shadowColor = rgba(vis.glow, 0.9);
-    ctx.shadowBlur = R * (0.08 + e * 0.1);
+function orbitPoint(o, cx, cy, R, ang) {
+  const rr = R * o.r, ex = Math.cos(ang) * rr, ey = Math.sin(ang) * rr * 0.32;
+  return [cx + ex * Math.cos(o.tilt) - ey * Math.sin(o.tilt), cy + ex * Math.sin(o.tilt) + ey * Math.cos(o.tilt),
+          Math.sin(ang)];
+}
+
+function drawOrbits(cx, cy, R, t, intro, front) {
+  const a = clamp((intro - 0.2) / 0.5);
+  if (a <= 0) return;
+  for (const o of ORBITS) {
+    const col = o.b ? vis.b : vis.a;
+    if (!front) {
+      ctx.strokeStyle = rgba(mix(col, [255, 255, 255], 0.3), (0.1 + 0.12 * vis.energy) * a);
+      ctx.lineWidth = Math.max(1, 1.2 * DPR);
+      ctx.beginPath(); ctx.ellipse(cx, cy, R * o.r, R * o.r * 0.32, o.tilt, 0, TAU); ctx.stroke();
+    }
+    const ang = vis.orbitT * o.dir + o.ph;
+    const [px, py, z] = orbitPoint(o, cx, cy, R, ang);
+    if ((z > 0) !== front) continue;
+    const gr = R * (0.06 + 0.03 * vis.energy);
+    const g = ctx.createRadialGradient(px, py, 0, px, py, gr);
+    g.addColorStop(0, `rgba(255,255,255,${0.95 * a})`);
+    g.addColorStop(0.3, rgba(mix(col, [255, 255, 255], 0.5), 0.6 * a));
+    g.addColorStop(1, rgba(col, 0));
     ctx.fillStyle = g;
-    ctx.fill();
-    // energy pulse travelling outward along the bolt
-    const pulse = ((t * (0.6 + e) + i * 0.13) % 1);
-    ctx.shadowBlur = R * 0.12;
-    ctx.fillStyle = rgba([255, 255, 255], 0.55 * e * appear * Math.sin(pulse * Math.PI));
-    ctx.beginPath();
-    ctx.arc(pulse * (tip[0] + hl * 0.5), 0, w0 * 0.9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    ctx.beginPath(); ctx.arc(px, py, gr, 0, TAU); ctx.fill();
   }
 }
 
-// ---------------------------------------------------------------- the eye
-function almond(cx, cy, w, h) {
-  ctx.beginPath();
-  ctx.moveTo(cx - w, cy);
-  ctx.bezierCurveTo(cx - w * 0.45, cy - h * 1.32, cx + w * 0.45, cy - h * 1.32, cx + w, cy);
-  ctx.bezierCurveTo(cx + w * 0.45, cy + h * 1.32, cx - w * 0.45, cy + h * 1.32, cx - w, cy);
-  ctx.closePath();
-}
-
-function blinkAmount(t) {
-  // natural blinks: ~every 5 s, sometimes double
-  const period = 5.3, ph = t % period, k = Math.floor(t / period);
-  const dbl = (k % 3 === 2);
-  const b = (x) => x > 0 && x < 0.22 ? Math.sin(x / 0.22 * Math.PI) : 0;
-  return Math.max(b(ph - 4.6), dbl ? b(ph - 4.95) : 0);
-}
-
-function gaze(t) {
-  // gentle saccades between fixation points
-  const k = Math.floor(t / 2.7), f = (t / 2.7) % 1;
-  const r1 = rng(k * 13 + 1), r2 = rng((k + 1) * 13 + 1);
-  const p1 = [(r1() - 0.5) * 0.5, (r1() - 0.5) * 0.25], p2 = [(r2() - 0.5) * 0.5, (r2() - 0.5) * 0.25];
-  const m = ease(clamp((f - 0.85) / 0.15));
-  return [lerp(p1[0], p2[0], m), lerp(p1[1], p2[1], m)];
-}
-
-function drawEye(cx, cy, R, t, intro) {
-  const e = vis.energy;
-  const openIntro = ease(clamp((intro - 0.25) / 0.35));
-  const sleeping = targetState === "sleeping" ? 0.85 : 0;
-  const open = openIntro * (1 - blinkAmount(t)) * (1 - sleeping);
-
-  // halo ring
-  const ringDraw = ease(clamp(intro / 0.35));
-  ctx.save();
-  ctx.lineWidth = R * 0.075;
-  ctx.shadowColor = rgba(vis.glow, 1);
-  ctx.shadowBlur = R * (0.25 + e * 0.25);
-  const rg = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-  rg.addColorStop(0, rgba(vis.core, 1));
-  rg.addColorStop(0.5, rgba(mix(vis.core, [255, 255, 255], 0.3), 1));
-  rg.addColorStop(1, rgba(vis.glow, 1));
-  ctx.strokeStyle = rg;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ringDraw);
-  ctx.stroke();
-  // inner engraved ring
-  ctx.lineWidth = R * 0.012;
-  ctx.shadowBlur = R * 0.05;
-  ctx.strokeStyle = rgba(vis.core, 0.45 * ringDraw);
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 0.9, 0, Math.PI * 2);
-  ctx.stroke();
-  // rotating runic ticks
-  for (let i = 0; i < 72; i++) {
-    const a = i / 72 * Math.PI * 2 - vis.angle * 2.5;
-    const len = i % 6 === 0 ? 0.05 : 0.022;
-    ctx.strokeStyle = rgba(vis.core, (i % 6 === 0 ? 0.7 : 0.35) * ringDraw);
-    ctx.lineWidth = R * 0.008;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * R * 0.9, cy + Math.sin(a) * R * 0.9);
-    ctx.lineTo(cx + Math.cos(a) * R * (0.9 - len), cy + Math.sin(a) * R * (0.9 - len));
-    ctx.stroke();
+function drawSphere(cx, cy, R, t, intro) {
+  const appear = clamp(intro / 0.9);
+  const breathe = 1 + 0.025 * Math.sin(t * 1.1) + vis.level * 0.12;
+  const Rs = R * vis.swell * breathe * (0.6 + 0.4 * appear);
+  const s = Math.max(1, DPR * (R / 300));
+  for (const g of GRAINS) {
+    const th = g.th + vis.rot * g.sp + vis.swirl * 0.8 * Math.sin(t * 0.9 * g.sp + g.ph);
+    const wob = vis.swirl * Math.sin(t * 1.7 * g.sp + g.ph);
+    const u = g.u;
+    const ring = Math.sqrt(1 - u * u);
+    const z = Math.sin(th) * ring;
+    const rad = Rs * (g.rad + wob * 0.3);
+    const px = cx + Math.cos(th) * ring * rad;
+    const py = cy + u * rad * 0.98;
+    const m = (z + 1) / 2;
+    if (m < 0.35 && g.ph > 3.6) continue; // thin out the far side
+    const col = mix(vis.a, vis.b, 1 - m);
+    ctx.fillStyle = rgba(col, (0.1 + 0.45 * m) * appear);
+    const sz = g.size * s * (0.8 + m * 0.9);
+    ctx.fillRect(px, py, sz, sz);
   }
-  ctx.restore();
-
-  const ew = R * 0.82, eh = R * 0.5 * Math.max(open, 0.02);
-
-  // eye white (luminous sclera)
-  ctx.save();
-  almond(cx, cy, ew, eh);
-  const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, ew);
-  sg.addColorStop(0, "rgba(14,16,30,0.98)");
-  sg.addColorStop(1, rgba(mix([10, 10, 20], vis.glow, 0.18), 0.98));
-  ctx.fillStyle = sg;
-  ctx.fill();
-  ctx.clip();
-
-  // iris
-  const [gx, gy] = targetState === "thinking" ? [Math.sin(t * 0.9) * 0.25, -0.18] : gaze(t);
-  const ix = cx + gx * ew * 0.45, iy = cy + gy * eh * 0.6;
-  const ir = R * 0.43 * (1 + vis.level * 0.04);
-  const ig = ctx.createRadialGradient(ix, iy, ir * 0.15, ix, iy, ir);
-  ig.addColorStop(0, rgba([255, 255, 255], 1));
-  ig.addColorStop(0.25, rgba(vis.core, 1));
-  ig.addColorStop(0.7, rgba(vis.glow, 1));
-  ig.addColorStop(1, rgba(mix(vis.glow, [0, 0, 0], 0.65), 1));
-  ctx.fillStyle = ig;
-  ctx.shadowColor = rgba(vis.glow, 1);
-  ctx.shadowBlur = R * 0.3;
-  ctx.beginPath();
-  ctx.arc(ix, iy, ir, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  // iris fibres
-  for (let i = 0; i < 96; i++) {
-    const a = i / 96 * Math.PI * 2 + vis.angle * 0.6;
-    const wob = 0.5 + 0.5 * Math.sin(i * 12.9898 + t * 0.7);
-    ctx.strokeStyle = rgba(mix(vis.core, [255, 255, 255], wob * 0.5), 0.18 + 0.2 * wob);
-    ctx.lineWidth = R * 0.006;
-    ctx.beginPath();
-    ctx.moveTo(ix + Math.cos(a) * ir * 0.3, iy + Math.sin(a) * ir * 0.3);
-    ctx.lineTo(ix + Math.cos(a + 0.05) * ir * (0.85 + wob * 0.12), iy + Math.sin(a + 0.05) * ir * (0.85 + wob * 0.12));
-    ctx.stroke();
-  }
-  // limbal ring
-  ctx.lineWidth = R * 0.03;
-  ctx.strokeStyle = "rgba(0,0,0,0.55)";
-  ctx.beginPath();
-  ctx.arc(ix, iy, ir * 0.97, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // pupil: keyhole / drop with a stem (from the reference symbol)
-  const pr = ir * (0.3 + 0.05 * Math.sin(t * 1.3) + vis.level * 0.12 + (targetState === "listening" ? 0.06 : 0));
-  const py = iy - ir * 0.22;
-  ctx.fillStyle = "#020205";
-  ctx.shadowColor = rgba(vis.glow, 0.9);
-  ctx.shadowBlur = R * 0.06;
-  ctx.beginPath();
-  ctx.arc(ix, py, pr, Math.PI * 0.82, Math.PI * 0.18);
-  ctx.bezierCurveTo(ix + pr * 0.55, py + pr * 1.25, ix + pr * 0.18, py + pr * 1.6, ix + pr * 0.16, py + pr * 2.05);
-  ctx.lineTo(ix + pr * 0.13, iy + ir * 1.6);
-  ctx.lineTo(ix - pr * 0.13, iy + ir * 1.6);
-  ctx.lineTo(ix - pr * 0.16, py + pr * 2.05);
-  ctx.bezierCurveTo(ix - pr * 0.18, py + pr * 1.6, ix - pr * 0.55, py + pr * 1.25, ix + Math.cos(Math.PI * 0.82) * pr, py + Math.sin(Math.PI * 0.82) * pr);
-  ctx.fill();
-  // catch-lights
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = "rgba(255,255,255,0.85)";
-  ctx.beginPath();
-  ctx.ellipse(ix - ir * 0.38, iy - ir * 0.42, ir * 0.12, ir * 0.08, -0.6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.35)";
-  ctx.beginPath();
-  ctx.arc(ix + ir * 0.35, iy + ir * 0.3, ir * 0.045, 0, Math.PI * 2);
-  ctx.fill();
-  // eyelid shading
-  const lid = ctx.createLinearGradient(0, cy - eh * 1.3, 0, cy + eh * 1.3);
-  lid.addColorStop(0, "rgba(0,0,0,0.55)");
-  lid.addColorStop(0.3, "rgba(0,0,0,0)");
-  lid.addColorStop(0.8, "rgba(0,0,0,0)");
-  lid.addColorStop(1, "rgba(0,0,0,0.45)");
-  ctx.fillStyle = lid;
-  ctx.fillRect(cx - ew, cy - eh * 1.4, ew * 2, eh * 2.8);
-  ctx.restore();
-
-  // eyelid outline
-  ctx.save();
-  almond(cx, cy, ew, eh);
-  ctx.lineWidth = R * 0.05;
-  ctx.lineJoin = "round";
-  ctx.shadowColor = rgba(vis.glow, 1);
-  ctx.shadowBlur = R * 0.18;
-  ctx.strokeStyle = rgba(mix(vis.core, [255, 255, 255], 0.25), 1);
-  ctx.stroke();
-  ctx.restore();
-
-  // the stem that continues below the eye to the halo (as in the symbol)
-  ctx.save();
-  ctx.globalAlpha = openIntro;
-  ctx.shadowColor = rgba(vis.glow, 1);
-  ctx.shadowBlur = R * 0.12;
-  const sgd = ctx.createLinearGradient(0, cy + eh, 0, cy + R);
-  sgd.addColorStop(0, rgba(vis.core, 0.95));
-  sgd.addColorStop(1, rgba(vis.glow, 0.95));
-  ctx.fillStyle = sgd;
-  ctx.beginPath();
-  ctx.moveTo(cx - R * 0.025, cy + eh * 1.02);
-  ctx.lineTo(cx + R * 0.025, cy + eh * 1.02);
-  ctx.lineTo(cx + R * 0.045, cy + R * 0.97);
-  ctx.lineTo(cx - R * 0.045, cy + R * 0.97);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
-// ---------------------------------------------------------------- background & extras
-function drawBackground(cx, cy, R, t) {
-  if (TRANSPARENT) { ctx.clearRect(0, 0, W, H); }
-  else {
-    const bg = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(W, H) * 0.75);
-    bg.addColorStop(0, rgba(mix([6, 6, 16], vis.glow, 0.10), 1));
-    bg.addColorStop(0.5, "rgb(4,4,12)");
-    bg.addColorStop(1, "rgb(1,1,4)");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-  }
-  // stars spiralling slowly inward
-  for (const s of stars) {
-    const d = ((s.d - t * s.sp * 0.05) % 1.6 + 1.6) % 1.6 + 0.15;
-    const a = s.a + t * 0.01 + vis.angle * 0.2;
-    const x = cx + Math.cos(a) * d * Math.max(W, H) * 0.55, y = cy + Math.sin(a) * d * Math.max(W, H) * 0.55;
-    const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + s.tw));
-    ctx.fillStyle = rgba(mix([255, 255, 255], vis.core, 0.3), 0.55 * tw * clamp(d - 0.15, 0, 1));
-    ctx.fillRect(x, y, s.s * DPR, s.s * DPR);
-  }
-  // soft aura
-  const aura = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * (2.6 + vis.energy * 0.6));
-  aura.addColorStop(0, rgba(vis.glow, 0.22 + vis.energy * 0.12 + vis.level * 0.15));
-  aura.addColorStop(1, rgba(vis.glow, 0));
-  ctx.fillStyle = aura;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 3.4, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawMotes(cx, cy, R, t) {
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  for (const m of motes) {
-    const life = (m.r + t * m.sp * (0.4 + vis.energy)) % 1;
-    const d = R * (1.05 + life * 1.6);
-    const a = m.a + life * 0.8 + vis.angle;
-    ctx.fillStyle = rgba(vis.core, (1 - life) * 0.7 * vis.energy);
-    ctx.beginPath();
-    ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, (0.6 + m.s * 1.6) * DPR * (1 - life * 0.5), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawSpeakingWaves(cx, cy, R, t) {
-  if (vis.level < 0.02) return;
-  ctx.save();
-  for (let k = 0; k < 3; k++) {
-    const p = (t * 0.9 + k / 3) % 1;
-    ctx.strokeStyle = rgba(vis.core, (1 - p) * vis.level * 0.7);
-    ctx.lineWidth = R * 0.012;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * (1.0 + p * 1.2), 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.restore();
+  // core
+  const pulse = targetState === "speaking" ? 0.12 * vis.level : 0.04 * Math.sin(t * 2.2);
+  const cr = R * (0.72 + pulse) * appear;
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+  g.addColorStop(0, `rgba(255,255,255,${0.95 * appear})`);
+  g.addColorStop(0.16, rgba(mix(vis.a, [255, 255, 255], 0.35), 0.75 * appear));
+  g.addColorStop(0.5, rgba(vis.b, 0.2 * vis.energy * appear));
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, cr, 0, TAU); ctx.fill();
 }
 
 function drawTitle(cx, cy, R, intro) {
-  const a = clamp((intro - 0.75) / 0.25);
+  if (MINI) return;
+  const a = clamp((intro - 0.6) / 0.4);
   if (a <= 0) return;
   ctx.save();
   ctx.textAlign = "center";
-  ctx.fillStyle = rgba(mix(vis.core, [255, 255, 255], 0.4), 0.9 * a);
-  ctx.shadowColor = rgba(vis.glow, 1);
-  ctx.shadowBlur = R * 0.1;
-  const fs = Math.max(12 * DPR, R * 0.16);
+  const fs = Math.max(11 * DPR, R * 0.13);
+  const y = Math.min(H - fs * 1.6, cy + R * 1.75);
   ctx.font = `300 ${fs}px "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
-  const y = Math.min(H - fs * 1.2, cy + R * 2.25);
-  ctx.letterSpacing = `${fs * 0.55}px`;
-  ctx.fillText("VISION", cx + fs * 0.27, y);
+  ctx.letterSpacing = `${fs * 0.6}px`;
+  ctx.fillStyle = `rgba(236,238,246,${0.88 * a})`;
+  ctx.fillText("VISION", cx + fs * 0.3, y);
   if (label) {
-    ctx.font = `400 ${fs * 0.42}px "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
-    ctx.letterSpacing = `${fs * 0.15}px`;
-    ctx.fillStyle = rgba(vis.core, 0.75 * a);
-    ctx.fillText(label.toUpperCase(), cx, y + fs * 0.75);
+    ctx.font = `400 ${fs * 0.4}px "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
+    ctx.letterSpacing = `${fs * 0.18}px`;
+    ctx.fillStyle = rgba(vis.a, 0.85 * a);
+    ctx.fillText(label.toUpperCase(), cx + fs * 0.09, y + fs * 0.85);
   }
   ctx.restore();
 }
 
-// ---------------------------------------------------------------- frame
 let lastT = 0;
 function frame(t, introT) {
   const dt = Math.min(0.1, Math.max(0, t - lastT));
   lastT = t;
   const st = STATES[targetState] || STATES.idle;
-  const k = 1 - Math.exp(-dt * 3.5);
-  vis.core = mix(vis.core, st.core, k);
-  vis.glow = mix(vis.glow, st.glow, k);
-  vis.energy = lerp(vis.energy, st.energy, k);
-  vis.spin = lerp(vis.spin, st.spin, k);
-  const speakLevel = targetState === "speaking"
-    ? (targetLevel || (0.35 + 0.35 * Math.abs(Math.sin(t * 9.1) * Math.sin(t * 3.7)))) : targetLevel;
-  vis.level = lerp(vis.level, speakLevel, 1 - Math.exp(-dt * 12));
-  vis.angle += dt * vis.spin;
+  const k = 1 - Math.exp(-dt * 3);
+  vis.a = mix(vis.a, st.a, k);
+  vis.b = mix(vis.b, st.b, k);
+  for (const n of NUM) vis[n] = lerp(vis[n], st[n], k);
+  const speak = targetState === "speaking"
+    ? (targetLevel || (0.3 + 0.4 * Math.abs(Math.sin(t * 9.1) * Math.sin(t * 3.7)))) : targetLevel;
+  vis.level = lerp(vis.level, speak, 1 - Math.exp(-dt * 12));
+  vis.rot += dt * vis.spin;
+  vis.orbitT += dt * vis.orbit;
   label = st.label;
 
-  const cx = W / 2, cy = H * 0.46;
-  const R = Math.min(W, H) * 0.17;
-  const intro = clamp(introT / 3.2);
-  drawBackground(cx, cy, R, t);
+  const cx = W / 2, cy = MINI ? H / 2 : H * 0.46;
+  const R = MINI ? Math.min(W, H) * 0.26 : Math.min(W, H) * 0.22;
+  const intro = clamp(introT / 1.8);
+  drawBackground(cx, cy, R);
   ctx.save();
-  ctx.globalCompositeOperation = TRANSPARENT ? "source-over" : "lighter";
-  drawRays(cx, cy, R, t, intro);
+  ctx.globalCompositeOperation = "lighter";
+  drawOrbits(cx, cy, R, t, intro, false);
+  drawSphere(cx, cy, R, t, intro);
+  drawOrbits(cx, cy, R, t, intro, true);
   ctx.restore();
-  drawMotes(cx, cy, R, t);
-  drawSpeakingWaves(cx, cy, R, t);
-  drawEye(cx, cy, R, t, intro);
   drawTitle(cx, cy, R, intro);
 }
 
@@ -448,11 +212,11 @@ if (!MANUAL) {
   const start = performance.now();
   const loop = (now) => { const t = (now - start) / 1000; frame(t, t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
-  // live state from the local face server (ignored when opened as a plain file)
   if (location.protocol.startsWith("http")) {
+    const stateUrl = "state" + (params.get("token") ? "?token=" + encodeURIComponent(params.get("token")) : "");
     setInterval(async () => {
       try {
-        const r = await fetch("/state", { cache: "no-store" });
+        const r = await fetch(stateUrl, { cache: "no-store" });
         const s = await r.json();
         targetState = s.state; targetLevel = s.level || 0;
       } catch (_) { /* server gone: keep last state */ }

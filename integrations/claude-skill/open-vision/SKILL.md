@@ -15,7 +15,7 @@ If no `open-vision` tools (e.g. `screenshot`, `write_file`, `calculate`) are ava
 tell the user to connect Vision once, then restart Claude:
 
 ```bash
-pip install "open-vision[all] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"
 vision connect-claude        # prints the exact command / JSON for their machine
 ```
 

@@ -19,7 +19,7 @@ flowchart LR
 
 | Encoder | Install | Notes |
 |---|---|---|
-| **ECAPA-TDNN** (SpeechBrain, trained on VoxCeleb) | `pip install "open-vision[voice-pro]"` | State of the art. Cosine similarity on 192-d embeddings. Recommended. |
+| **ECAPA-TDNN** (SpeechBrain, trained on VoxCeleb) | `pip install "open-vision-ai[voice-pro]"` | State of the art. Cosine similarity on 192-d embeddings. Recommended. |
 | **MFCC statistics** | built in (NumPy only) | Mean and spread of 19 MFCCs + deltas, scored with a per-speaker normalised distance that weights each feature by how stable it is *for your voice*. Works with no extra downloads; less robust to noise and very similar voices. |
 
 `voice.encoder = "auto"` uses ECAPA when available.

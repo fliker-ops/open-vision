@@ -16,6 +16,10 @@ def build_provider(cfg: ProviderConfig) -> LLMProvider:
 
         return OllamaProvider(cfg.model, cfg.base_url or "http://127.0.0.1:11434",
                               vision=cfg.vision, timeout=cfg.timeout)
+    if cfg.kind == "claude-code":
+        from openvision.llm.claude_code_provider import ClaudeCodeProvider
+
+        return ClaudeCodeProvider(cfg.model, vision=cfg.vision, timeout=max(cfg.timeout, 180.0))
     if cfg.kind == "anthropic":
         from openvision.llm.anthropic_provider import AnthropicProvider
 

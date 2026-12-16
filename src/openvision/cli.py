@@ -117,14 +117,15 @@ def doctor(config: ConfigOpt = None) -> None:
             ok, hint = False, str(exc)
         row(f"LLM {pc.kind}:{pc.model}", ok, hint)
     extras = {
-        "Claude SDK (anthropic)": ("anthropic", "pip install 'open-vision[claude]'"),
-        "Microphone (sounddevice)": ("sounddevice", "pip install 'open-vision[voice]'"),
-        "Speech-to-text (faster_whisper)": ("faster_whisper", "pip install 'open-vision[voice]'"),
-        "Text-to-speech (pyttsx3)": ("pyttsx3", "pip install 'open-vision[voice]'"),
-        "Pro speaker ID (speechbrain)": ("speechbrain", "pip install 'open-vision[voice-pro]'"),
-        "Screen capture (mss)": ("mss", "pip install 'open-vision[screen]'"),
-        "System stats (psutil)": ("psutil", "pip install 'open-vision[system]'"),
-        "Local API (fastapi)": ("fastapi", "pip install 'open-vision[server]'"),
+        "Claude SDK (anthropic)": ("anthropic", "pip install 'open-vision-ai[claude]'"),
+        "Microphone (sounddevice)": ("sounddevice", "pip install 'open-vision-ai[voice]'"),
+        "Speech-to-text (faster_whisper)": ("faster_whisper",
+                                            "pip install 'open-vision-ai[voice]'"),
+        "Text-to-speech (pyttsx3)": ("pyttsx3", "pip install 'open-vision-ai[voice]'"),
+        "Pro speaker ID (speechbrain)": ("speechbrain", "pip install 'open-vision-ai[voice-pro]'"),
+        "Screen capture (mss)": ("mss", "pip install 'open-vision-ai[screen]'"),
+        "System stats (psutil)": ("psutil", "pip install 'open-vision-ai[system]'"),
+        "Local API (fastapi)": ("fastapi", "pip install 'open-vision-ai[server]'"),
     }
     for label, (module, hint) in extras.items():
         row(label, importlib.util.find_spec(module) is not None, hint)
@@ -134,6 +135,22 @@ def doctor(config: ConfigOpt = None) -> None:
         "vision voice enroll --owner")
     row("git", shutil.which("git") is not None, "vision can install it for you")
     console.print(table)
+
+
+@app.command("app")
+def app_window(config: ConfigOpt = None,
+               browser: bool = typer.Option(False, help="Open in the browser instead of a window")
+               ) -> None:
+    """Chat in a terminal-style window: type instead of talking, with Vision's eye on top."""
+    from openvision.ui.window_chat import run_window
+
+    run_window(_cfg(config), browser=browser)
+
+
+@app.command("ventana", hidden=True)
+def ventana(config: ConfigOpt = None, browser: bool = typer.Option(False)) -> None:
+    """Alias en español de `vision app`."""
+    app_window(config, browser)
 
 
 @app.command()
@@ -481,6 +498,63 @@ def mcp(toolkits: str = typer.Option("", help="Comma-separated toolkits (default
 
     kits = {k.strip() for k in toolkits.split(",") if k.strip()} or None
     run_stdio(_cfg(config), kits, allow_dangerous, show_face=face)
+
+
+CLAUDE_PLAN_BLOCK = """[[llm.providers]]
+kind = "claude-code"                  # your Claude Pro/Max plan, through Claude Code
+model = "{model}"
+vision = true
+
+"""
+CLAUDE_PLAN_VISION_BLOCK = """[[llm.vision_providers]]
+kind = "claude-code"
+model = "{model}"
+vision = true
+
+"""
+
+
+def enable_claude_plan(text: str, model: str = "sonnet") -> str:
+    """Put a Claude Code provider first in a config.toml text and prefer the cloud."""
+    import re
+
+    if re.search(r'^kind\s*=\s*"claude-code"', text, re.M):
+        return text
+    block = CLAUDE_PLAN_BLOCK.format(model=model)
+    idx = text.find("[[llm.providers]]")
+    text = text[:idx] + block + text[idx:] if idx != -1 else text + "\n" + block
+    vblock = CLAUDE_PLAN_VISION_BLOCK.format(model=model)
+    idx = text.find("[[llm.vision_providers]]")
+    text = text[:idx] + vblock + text[idx:] if idx != -1 else text + "\n" + vblock
+    if re.search(r"^privacy_mode\s*=", text, re.M):
+        text = re.sub(r'^privacy_mode\s*=\s*"[^"]*"', 'privacy_mode = "cloud_first"', text,
+                      count=1, flags=re.M)
+    return text
+
+
+@app.command("use-claude-plan")
+def use_claude_plan(model: str = typer.Option("sonnet", help="sonnet, opus or haiku")) -> None:
+    """Power Vision with your Claude Pro/Max plan through Claude Code (no API key)."""
+    from openvision.ui.console import console
+
+    if not shutil.which("claude"):
+        console.print("[red]Claude Code no está instalado.[/] Instálalo con:\n"
+                      "  curl -fsSL https://claude.ai/install.sh | bash\n"
+                      "y corre [bold]claude[/] una vez para iniciar sesión con tu plan.")
+        raise typer.Exit(1)
+    target = default_config_path()
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        example = Path(__file__).with_name("config.example.toml")
+        target.write_text(example.read_text(encoding="utf-8"), encoding="utf-8")
+    text = target.read_text(encoding="utf-8")
+    new = enable_claude_plan(text, model)
+    if new == text:
+        console.print("Vision ya usa tu plan de Claude.")
+        return
+    target.write_text(new, encoding="utf-8")
+    console.print(f"[green]Listo.[/] Vision usará tu plan de Claude ({model}) a través de "
+                  f"Claude Code. Configuración: {target}\nPruébalo con: [bold]vision app[/]")
 
 
 @app.command("connect-claude")
