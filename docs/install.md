@@ -10,7 +10,7 @@ Five steps, about ten minutes. Open Vision runs on Windows, macOS and Linux.
 | **macOS** | `brew install python@3.12 git` (needs [Homebrew](https://brew.sh)) |
 | **Linux (Debian/Ubuntu)** | `sudo apt install python3 python3-venv python3-pip git libportaudio2` |
 
-Check it worked: `python --version` (or `python3 --version`) should print 3.11 or higher.
+Check it worked: `python --version` (or `python3 --version`) should print 3.11, 3.12 or 3.13. Newer Pythons (3.14+) may lack ready-made voice packages: on Fedora, use `sudo dnf install python3.13` and `python3.13 -m venv .venv`.
 
 ## 2. Install Open Vision
 
@@ -18,13 +18,13 @@ Check it worked: `python --version` (or `python3 --version`) should print 3.11 o
 python -m venv vision-env
 # Windows:      vision-env\Scripts\activate
 # macOS/Linux:  source vision-env/bin/activate
-pip install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[all]"
 ```
 
 `[all]` brings voice, screen, the eye, Claude and the MCP server. If you only want to type
 (no microphone), `open-vision-ai[claude,screen]` is lighter.
 
-> Already use [uv](https://docs.astral.sh/uv/)? `uv tool install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"` does steps 1–2 in one line.
+> Already use [uv](https://docs.astral.sh/uv/)? `uv tool install "open-vision-ai[all]"` does steps 1–2 in one line.
 
 ## 3. Choose a brain
 
@@ -69,6 +69,6 @@ vision connect-claude                      # prints the Claude Desktop config
 | `git` not found during install | Install Git (step 1) |
 | No microphone / `PortAudio library not found` | Linux: `sudo apt install libportaudio2`. Check the mic in your system settings |
 | The eye window does not open on Linux | `sudo apt install python3-gi gir1.2-webkit2-4.1` |
-| Claude says the key is missing | Open a new terminal after `setx`, or run `ant auth login` |
+| Claude says the key is missing | Open a new terminal after `setx` |
 
 Still stuck? [Open an issue](https://github.com/fliker-ops/open-vision/issues/new/choose) with the output of `vision doctor`.

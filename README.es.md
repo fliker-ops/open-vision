@@ -54,12 +54,12 @@ Las herramientas, el snake y la verificación de voz se ejecutaron de verdad; la
 
 ## Instalación
 
-Necesitas Python 3.11 o más y Git. **Guía paso a paso para Windows, macOS y Linux, con soluciones a los problemas comunes: [docs/instalar.md](docs/instalar.md)**
+Necesitas Python 3.11 a 3.13. **Guía paso a paso para Windows, macOS y Linux, con soluciones a los problemas comunes: [docs/instalar.md](docs/instalar.md)**
 
 La versión corta:
 
 ```bash
-pip install "open-vision-ai[all] @ git+https://github.com/fliker-ops/open-vision"
+pip install "open-vision-ai[all]"
 vision init                          # configuración + elegir monitor del ojo + revisión
 vision voice enroll --owner          # lee 6 frases para que Visión aprenda tu voz
 vision listen                        # manos libres: "Visión, créame un juego de snake"
@@ -68,18 +68,57 @@ vision listen                        # manos libres: "Visión, créame un juego 
 ¿Prefieres escribir? `vision app` abre el panel HUD; `vision chat` hace lo mismo dentro de tu terminal. ¿Una sola orden? `vision ask "¿cómo está el clima en San
 Salvador?"`.
 
-### Conectar Claude
+### Conectarle un cerebro
+
+Visión necesita un modelo para pensar. Elige uno; puedes poner varios y Visión pasa al
+siguiente si uno falla.
+
+**1. Tu plan Pro o Max de Claude (sin clave de API).** Visión habla con Claude a través de
+[Claude Code](https://claude.com/claude-code), con la cuenta con la que iniciaste sesión.
 
 ```bash
-pip install "open-vision-ai[claude] @ git+https://github.com/fliker-ops/open-vision"
-ant auth login            # o define la variable ANTHROPIC_API_KEY
+curl -fsSL https://claude.ai/install.sh | bash   # instala Claude Code (Windows: ver claude.com/claude-code)
+claude                                           # inicia sesión una vez con tu cuenta de Claude y sal con /exit
+vision use-claude-plan                           # Visión piensa con tu plan (agrega --model opus para el más fuerte)
+vision app
 ```
 
-### Modo 100 % local
+Cuenta contra los límites de tu plan, y cada respuesta tarda unos segundos más que con la
+API porque Claude Code arranca en cada paso.
 
-Instala [Ollama](https://ollama.com), luego `ollama pull qwen3:8b` y
-`ollama pull qwen2.5vl:7b`, y pon `privacy_mode = "local_only"` en
-`~/.openvision/config.toml`.
+**2. Claude con clave de API (pagas por uso).** Crea una clave en
+[console.anthropic.com](https://console.anthropic.com) y luego:
+
+```bash
+export ANTHROPIC_API_KEY="sk-ant-..."             # Windows: setx ANTHROPIC_API_KEY "sk-ant-..."
+vision doctor                                    # comprueba que Claude responde
+```
+
+**3. Gratis y 100 % local con Ollama.** Nada sale de tu computadora.
+
+```bash
+# instala Ollama desde https://ollama.com y luego:
+ollama pull qwen3:8b          # el agente
+ollama pull qwen2.5vl:7b      # lee tu pantalla
+```
+
+y en `~/.openvision/config.toml` pon `privacy_mode = "local_only"`. Con una tarjeta de video de
+8 GB o 16 GB de RAM alcanza; modelos más chicos como `qwen3:4b` sirven en equipos más modestos.
+
+**4. Otros servidores locales o en la nube.** LM Studio, vLLM, llama.cpp, OpenRouter o cualquier
+servidor compatible con OpenAI:
+
+```toml
+[[llm.providers]]
+kind = "openai"
+model = "qwen3-8b"                       # el nombre del modelo que muestra tu servidor
+base_url = "http://127.0.0.1:1234/v1"    # el de LM Studio por defecto
+# api_key_env = "OPENROUTER_API_KEY"     # solo para servicios en la nube
+```
+
+**Y al revés: usar Visión desde Claude.** Con tu plan también puedes dejar que Claude Code use
+las herramientas de Visión: `claude mcp add --scope user open-vision -- vision mcp`
+(ver [Usar Visión desde Claude](#usar-visión-desde-claude)).
 
 ## Escríbele en vez de hablarle
 
