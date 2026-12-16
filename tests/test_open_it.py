@@ -115,7 +115,7 @@ def test_window_chat_flow_with_permission_buttons(cfg) -> None:
             events += new
             seen = len(events)
             perm = next((e for e in new if e["type"] == "permission"), None)
-        assert perm and perm["title"] == "Run generated code"
+        assert perm and perm["title"] == "Ejecutar el programa"
         assert _call(base, "api/answer", "tok", {"id": perm["id"], "allow": True})["ok"]
         deadline = time.time() + 10
         while not any(e["type"] == "idle" for e in events[seen - 1:]) and time.time() < deadline:
