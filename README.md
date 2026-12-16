@@ -31,6 +31,7 @@ asks before it touches your system, and tells you things before you ask.**
 | 💡 **Proactive** | Low battery, low disk, a tool that keeps failing, a project without git: Vision speaks up, and learns which suggestions you ignore. |
 | 🔒 **Safe by design** | Risk-tiered permissions, a recoverable trash, workspace sandbox, secret redaction and an append-only audit log. |
 | 🧠 **Any model** | Claude (Opus 5.5 by default), local models through Ollama, or any OpenAI-compatible server, with automatic fallback and a `local_only` privacy mode. |
+| 🤝 **Works inside Claude** | `vision mcp` turns Vision into an MCP server and ships a Claude skill, so Claude Desktop and Claude Code can see your screen and use all of Vision's tools. |
 | ✨ **A face** | A living, radiant eye on the monitor you choose that listens, thinks, works and speaks with you. |
 
 <div align="center">
@@ -145,6 +146,8 @@ More in [docs/architecture.md](docs/architecture.md).
 | `vision suggest` | Proactive recommendations now |
 | `vision voice enroll/test/list/remove` | Manage voiceprints |
 | `vision face show/setup/set/monitors` | Show the eye, move it to another monitor, resize it |
+| `vision mcp` | Run as an MCP server for Claude Desktop / Claude Code |
+| `vision connect-claude` | Print the exact setup for Claude on this machine |
 | `vision serve` | Local HTTP API on 127.0.0.1 with a bearer token |
 | `vision doctor` | Check models, audio, screen capture and extras |
 
@@ -168,8 +171,27 @@ ideas in one cross-platform assistant.
 | Tools | ✅ 178, dynamically loaded, plugin entry points |
 | Proactive suggestions that learn | ✅ rules + optional model ideas, muted when you dismiss them |
 | Animated face on the monitor you pick | ✅ |
+| Use it from Claude (MCP server + skill) | ✅ `vision mcp`, `integrations/claude-skill` |
 | Safety | ✅ risk tiers, audit log, redaction, workspace sandbox, recoverable trash |
 | Platforms | ✅ Windows, macOS, Linux |
+
+## Use Vision from Claude
+
+Vision plugs into Claude two ways, and they work together:
+
+1. **MCP server.** `vision mcp` exposes Vision's tools (plus a `screenshot` tool) to Claude
+   Desktop, Claude Code or any MCP client.
+   ```bash
+   claude mcp add open-vision -- vision mcp      # Claude Code
+   vision connect-claude                         # prints the Claude Desktop config for you
+   ```
+2. **Claude skill.** [`integrations/claude-skill/open-vision`](integrations/claude-skill/open-vision/SKILL.md)
+   teaches Claude when to reach for Vision and how to use it safely (look at the screen
+   first, build in the workspace, ask before installing). Copy the folder to
+   `~/.claude/skills/` for Claude Code, or zip it and upload it under Skills in the Claude app.
+
+Shell and process-killing tools stay hidden unless you pass `--allow-dangerous` *and* set
+`safety.allow_shell`. Every call lands in Vision's audit log. Details in [docs/claude.md](docs/claude.md).
 
 ## Extend it
 

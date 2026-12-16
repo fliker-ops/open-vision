@@ -35,6 +35,9 @@ preguntes.**
 * 🧠 **Cualquier modelo.** Claude (Opus 5.5 por defecto), modelos locales con Ollama, o
   cualquier servidor compatible con OpenAI. Si uno falla, usa el siguiente. Con
   `local_only` nada sale de tu computadora.
+* 🤝 **Funciona dentro de Claude.** `vision mcp` convierte a Visión en un servidor MCP y
+  trae una skill de Claude: Claude Desktop y Claude Code pueden ver tu pantalla y usar todas
+  las herramientas de Visión. Configúralo con `vision connect-claude`.
 * ✨ **Tiene cara.** Un ojo radiante y animado en el monitor que elijas, que escucha, piensa,
   trabaja y habla contigo.
 
@@ -90,8 +93,21 @@ hablando (pulsos de luz) y atención (rojo).
 | `vision suggest` | Recomendaciones ahora |
 | `vision voice enroll/test/list/remove` | Gestionar huellas de voz |
 | `vision face show/setup/set/monitors` | Mostrar el ojo, cambiarlo de monitor o de tamaño |
+| `vision mcp` | Servidor MCP para Claude Desktop / Claude Code |
+| `vision connect-claude` | Muestra cómo conectarlo a Claude en tu computadora |
 | `vision serve` | API local en 127.0.0.1 con token |
 | `vision doctor` | Revisa modelos, audio, captura de pantalla y extras |
+
+## Usar Visión desde Claude
+
+```bash
+claude mcp add open-vision -- vision mcp      # Claude Code
+vision connect-claude                         # te da la configuración de Claude Desktop
+```
+
+La skill está en [`integrations/claude-skill/open-vision`](integrations/claude-skill/open-vision/SKILL.md):
+cópiala a `~/.claude/skills/` (Claude Code) o comprímela en .zip y súbela en Skills de la app
+de Claude. Más detalles en [docs/claude.md](docs/claude.md).
 
 ## Privacidad
 

@@ -471,6 +471,36 @@ def face_set(monitor: int | None = typer.Option(None, help="Monitor number"),
 
 
 @app.command()
+def mcp(toolkits: str = typer.Option("", help="Comma-separated toolkits (default: all)"),
+        allow_dangerous: bool = typer.Option(False, help="Expose shell/kill tools (also "
+                                                          "needs safety.allow_shell)"),
+        config: ConfigOpt = None) -> None:
+    """Run Vision as an MCP server so Claude Desktop / Claude Code can use its tools."""
+    from openvision.mcp_server import run_stdio
+
+    kits = {k.strip() for k in toolkits.split(",") if k.strip()} or None
+    run_stdio(_cfg(config), kits, allow_dangerous)
+
+
+@app.command("connect-claude")
+def connect_claude() -> None:
+    """Show how to add Vision to Claude Desktop and Claude Code."""
+    import json
+    import shutil
+
+    from openvision.ui.console import console
+
+    exe = shutil.which("vision") or "vision"
+    desktop = {"mcpServers": {"open-vision": {"command": exe, "args": ["mcp"]}}}
+    console.print("[bold]Claude Code[/] (one command):")
+    console.print(f"  claude mcp add open-vision -- {exe} mcp\n")
+    console.print("[bold]Claude Desktop[/]: Settings → Developer → Edit Config, and add:")
+    console.print(json.dumps(desktop, indent=2))
+    console.print("\nThen restart Claude. Install the skill from "
+                  "integrations/claude-skill/open-vision so Claude knows when to use Vision.")
+
+
+@app.command()
 def serve(host: str = "127.0.0.1", port: int = 8765, config: ConfigOpt = None) -> None:
     """Run the local HTTP API (bound to localhost, token-protected)."""
     import uvicorn
